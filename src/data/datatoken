@@ -1,0 +1,56 @@
+5X2YkfuJmzG3yWB75cHF4twXYVGCti4BnNaZgXa7Ckwg mint
+
+spl-token create-account 5X2YkfuJmzG3yWB75cHF4twXYVGCti4BnNaZgXa7Ckwg
+
+FbpgMEk8tuCg3qMmpWerD9EQF6Pm4jFd8BuJupqdihuv ATA
+
+spl-token mint 5X2YkfuJmzG3yWB75cHF4twXYVGCti4BnNaZgXa7Ckwg 1000000 FbpgMEk8tuCg3qMmpWerD9EQF6Pm4jFd8BuJupqdihuv
+
+
+DzTwV4L3WzfEcNS4oSqkfn8HSq2yEBf9cMDuA5TrcpdD
+
+POOOOOOOOOOOOOOOORTFEL----------------------------------
+
+PS C:\Users\fulls> solana-keygen new --outfile premay-admin.json
+
+Wrote new keypair to premay-admin.json
+================================================================================
+pubkey: 5bZVKFYtnF1rYTUmcHEH8XjAcoKMajQyQLK8ZFedRbr7
+
+--------------------------------
+
+TOKEN
+Address:  DaCVgKwMYLJ6vSSiv71AzrJ9Hhzzi76GgosikhL5REtQ
+Decimals:  9
+
+================================================================================
+
+TOKEN ATA
+Creating account HUdfaubkYyPqQhw7wTy4xH34ND4yopeHfUV24aa8DwVL
+
+
+PS C:\Users\fulls> spl-token mint DaCVgKwMYLJ6vSSiv71AzrJ9Hhzzi76GgosikhL5REtQ 1000000000
+Minting 1000000000 tokens
+  Token: DaCVgKwMYLJ6vSSiv71AzrJ9Hhzzi76GgosikhL5REtQ
+  Recipient: HUdfaubkYyPqQhw7wTy4xH34ND4yopeHfUV24aa8DwVL
+
+  PS C:\Users\fulls> spl-token accounts
+Token                                         Balance
+--------------------------------------------------------
+DaCVgKwMYLJ6vSSiv71AzrJ9Hhzzi76GgosikhL5REtQ  1000000000
+
+
+
+spl-token initialize-metadata DaCVgKwMYLJ6vSSiv71AzrJ9Hhzzi76GgosikhL5REtQ "PREMY" "PRM" https://green-accepted-mouse-818.mypinata.cloud/ipfs/bafkreifr6bv56v2xkbk3g4gxhvfyuzbovvqqdi6oraqg334nyq6526y6y4/MetaData.json
+
+
+EgfoQ8RZztkfumQD4WmZke7cvyHnL33F6MLvjNRNRpXm token ATA stworozony jakieś.. 
+
+spl-token transfer DaCVgKwMYLJ6vSSiv71AzrJ9Hhzzi76GgosikhL5REtQ 1000 EgfoQ8RZztkfumQD4WmZke7cvyHnL33F6MLvjNRNRpXm --owner "C:\Users\fulls\premay-admin.json"
+
+
+
+4qdXYMbK4u8tz9sEBqp5YkkLiofRVgABjSCa7sHk3Whg
+
+HSbRy7MAeVucecLaCjdwc42j4rTXJzu456PKc82T7Rni
+<<>>

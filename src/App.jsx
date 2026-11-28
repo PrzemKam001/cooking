@@ -1,59 +1,78 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
-import { createAppKit, useAppKitAccount } from '@reown/appkit/react';
-import { SolanaAdapter } from '@reown/appkit-adapter-solana/react';
-import { solana, solanaTestnet, solanaDevnet } from '@reown/appkit/networks';
-import { PhantomWalletAdapter, SolflareWalletAdapter } from '@solana/wallet-adapter-wallets';
-import { useAppKitConnection } from '@reown/appkit-adapter-solana/react';
+
+// === REOWN APPKIT 
+import { createAppKit, useAppKitAccount, AppKitProvider } from '@reown/appkit/react';
+import { SolanaAdapter, useAppKitConnection } from '@reown/appkit-adapter-solana/react';
+import { solana } from '@reown/appkit/networks';
+import { PhantomWalletAdapter } from '@solana/wallet-adapter-wallets';
 import { Buffer } from 'buffer';
-import { PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
-import  CoinOfDay from './CoinfOfDay.jsx';
-import Lottery from './Lottery.jsx';
-import Ranking from './Ranking.jsx';
-import Game01 from './Game01.jsx';
-import MagicBox from './MagicBox.jsx';
-import Presale from './Presale.jsx';
-import Alpha from './Alpha.jsx';
+import { PublicKey } from '@solana/web3.js';        
+import { Analytics } from "@vercel/analytics/react";
+import MobileNavBar from './MobileNavBar.jsx';
+import SchemaMarkup from './SEO/SchemaMarkup';
+import { Link } from 'react-router-dom';   
+import Investor from './Investor.jsx'; 
+import PageHelmet from './SEO/PageHelmet'; 
+
+// === LAZY 
+const LazyBarTop = lazy(() => import('./BarTop.jsx'));
+const LazyCoins = lazy(() => import('./Coins.jsx'));
+const LazyPump = lazy(() => import('./Pump.jsx'));
+const LazyChart = lazy(() => import('./Chart.jsx'));
+const LazyQA = lazy(() => import('./QA.jsx'));
+const LazyAboutUs = lazy(() => import('./AboutUs.jsx'));
+const LazyContact = lazy(() => import('./Contact.jsx'));
+const LazyPrivacy = lazy(() => import('./Privacy.jsx'));
+const LazyAdminButton = lazy(() => import('./AdminButton.jsx'));
+const LazyBlog = lazy(() => import('./Blog.jsx'));
+const LazyCup2026Presale = lazy(() => import('./PresaleReviews/Cup2026Presale.jsx'));
+const LazyKwifPresale    = lazy(() => import('./PresaleReviews/KwifPresale.jsx'));
+const LazyKripicardPresale = lazy(() => import('./PresaleReviews/KripicardPresale.jsx'));
+const LazyGassedPresale    = lazy(() => import('./PresaleReviews/GassedPresale.jsx'));
+
+
 
 window.Buffer = Buffer;
 
-// Dynamiczny import komponentu AdminButton
-const AdminButton = lazy(() => import('./AdminButton.jsx'));
-
-// Konfiguracja AppKit
 const solanaWeb3JsAdapter = new SolanaAdapter({
-  wallets: [new PhantomWalletAdapter(), new SolflareWalletAdapter()],
+  wallets: [new PhantomWalletAdapter()]
 });
 
 const metadata = {
-  name: 'AppKit',
-  description: 'AppKit Solana Example',
-  url: 'https://example.com',
-  icons: ['https://avatars.githubusercontent.com/u/179229932'],
+  name: 'Surfer',
+  description: 'Presale • Lottery • Ranking',
+  url: window.location.origin,
+  icons: ['https://i.imgur.com/tU3kiOd.jpeg']
 };
 
 createAppKit({
   adapters: [solanaWeb3JsAdapter],
-  networks: [solana, solanaTestnet, solanaDevnet],
-  metadata: metadata,
-  projectId: 'b4227c5976d15ce39003d90b58a76ac6',
-  features: { analytics: true },
+  networks: [solana],
+  defaultNetwork: solana,
+  metadata,
+  projectId: '416ebe2a4b9993121bfe8ce3e04aeaa9',
+
+  features: {
+    analytics: true,
+    mobileRedirect: {
+      native: 'phantom:',
+      universal: 'https://phantom.app/ul/v1/connect'
+    },
+    walletFeatures: {
+      preferredWallets: ['phantom']
+    }
+  }
 });
 
-export default function App() {
-  const { address, isConnected } = useAppKitAccount();
+function Home() {
+  const { address } = useAppKitAccount();
   const { connection } = useAppKitConnection();
   const [balance, setBalance] = useState(0);
-  const [ranking, setRanking] = useState([]);
-  const [sending, setSending] = useState(false);
-
-
- 
 
   useEffect(() => {
     if (!address || !connection) return;
-
     const fetchBalance = async () => {
       try {
         const publicKey = new PublicKey(address);
@@ -63,65 +82,188 @@ export default function App() {
         console.error('Error fetching balance:', error);
       }
     };
-
     fetchBalance();
   }, [address, connection]);
 
-  
- const Home = () => (
-  <div className="app-container">
-    <header className="header">
-      <div className="logo">Logo</div>
-      <nav className="nav">
-        <appkit-button />
-        <appkit-network-button />
-      </nav>
-    </header>
-
-    <main className="main">
-      <div className="banner">
-        <img src="/path-to-your-banner-image.jpg" alt="Banner" />
-      </div>
-
-      <div className="content">
-        <div className="left-column">
-          <CoinOfDay address={address} connection={connection} />
-          <Alpha />
-        </div>
-
-        <div className="right-column">
-          <h2>Your Lucky Box</h2>
-          <Game01 connection={connection} address={address} />
-        </div>
-      </div>
-    </main>
-
-    <div className="lottery" id="lottery-section">
-      <Lottery address={address} connection={connection} />
-      <Presale />
-      <MagicBox address={address} connection={connection} />
-      <Ranking address={address} connection={connection} />
-    </div>
-
-    <footer className="footer">
-      <a href="#contact">Contact</a>
-      <a href="#help">Help</a>
-      <a href="#privacy">Privacy</a>
-    </footer>
-    <p>Work started 04.11.2024</p>
-  </div>
-);
-
-
-  // Główna logika trasowania
   return (
- <Router>
-      <Suspense fallback={<p>Ładowanie...</p>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/adminbutton" element={<AdminButton />} />
-        </Routes>
-      </Suspense>
-    </Router>
+    <>
+   <PageHelmet 
+  title="Cooking Crypto – Solana Coin Of The Day 2026 | x10 GEM & Verified Presales"
+  description="Codzienny Coin of the Day na Solanie za $1 + x10 GEM. Verified presales z potencjałem 100–500×. Najlepsze alpha i sniper boty 2026."
+  canonical="https://cookingcrypto.org/"
+/>
+      <SchemaMarkup />
+    
+
+      <div className="app-container">
+        <main className="main">
+                 <Suspense fallback={<div className="card-skeleton">Loading INVESTORS...</div>}>
+  <div className="card-wrapper investors-wrapper">
+    <Investor />  
+    <LazyBarTop />
+  </div>
+</Suspense>
+
+          <div className="hero-section">
+            <div className="hero-center">
+             <div className="featured-container">
+
+  {/* HOT PRESALE – zostaje normalnie */}
+ <Suspense fallback={<div className="card-skeleton">Loading HOT PRESALE...</div>}>
+  <div className="card-wrapper" id="hot-presale">
+    <div className="card-title">HOT PRESALE !</div>
+    <LazyCoins connection={connection} address={address} />
+  </div>
+</Suspense>
+  {/* PUMPFUN – z SOON */}
+  <Suspense fallback={<div className="card-skeleton">Loading PUMPFUN...</div>}>
+    <div className="card-wrapper soon-wrapper">
+      <div className="card-title">PUMPFUN COINS</div>
+      
+      <div className="soon-ready">           {/* ← nowy kontener z position relative */}
+        <LazyPump />
+        <div className="soon-overlay">
+          <div className="soon-content">
+            <div className="soon-label">SOON</div>
+            <div className="soon-subtext">Cooking in Progress...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Suspense>
+
+  {/* x10 TOKEN – analogicznie */}
+  <Suspense fallback={<div className="card-skeleton">Loading x10 TOKEN...</div>}>
+    <div className="card-wrapper soon-wrapper">
+      <div className="card-title">x10 TOKEN</div>
+      
+      <div className="soon-ready">
+        <LazyChart />
+        <div className="soon-overlay">
+          <div className="soon-content">
+            <div className="soon-label">SOON</div>
+            <div className="soon-subtext">Cooking in Progress </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Suspense>
+
+</div>
+            </div>
+          </div>
+        </main>
+     <Suspense fallback={<p>Ładowanie BLOG...</p>}>
+  <LazyBlog />
+</Suspense>
+<section className="presale-reviews-section" style={{margin: '40px 0 60px', padding: '30px', background: '#111', borderRadius: '16px'}}>
+  <h2 style={{textAlign: 'center', marginBottom: '25px', fontSize: '26px'}}>
+    Latest Presale Reviews & Analyses
+  </h2>
+  
+  <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px'}}>
+    
+    <Link 
+      to="/cup2026-solana-presale" 
+      className="review-card"
+      style={{background: '#1a1a1a', padding: '20px', borderRadius: '12px', textDecoration: 'none', color: 'white'}}
+    >
+      <h3>Cup Final 2026 ($CUP2026) Presale</h3>
+      <p style={{opacity: 0.85}}>Live on PinkSale • 96.12 SOL raised • Full risk analysis</p>
+      <span style={{color: '#00ff00'}}>Read analysis →</span>
+    </Link>
+<Link 
+      to="/kwif-token-presale" 
+      className="review-card"
+      style={{background: '#1a1a1a', padding: '20px', borderRadius: '12px', textDecoration: 'none', color: 'white'}}
+    >
+      <h3>$KWIF (Kermitwifhat / Kitten Wif Hat)</h3>
+      <p style={{opacity: 0.85}}>Launched on Raydium • MC ~$135K • Airdrop active</p>
+      <span style={{color: '#00ff00'}}>Read analysis →</span>
+    </Link>
+
+    {/* 3. KRIPI */}
+    <Link 
+      to="/kripicard-solana-presale" 
+      className="review-card"
+      style={{background: '#1a1a1a', padding: '20px', borderRadius: '12px', textDecoration: 'none', color: 'white'}}
+    >
+      <h3>Kripicard ($KRIPI) Private Sale</h3>
+      <p style={{opacity: 0.85}}>Live until 20 March • Raised 95.11 SOL • Virtual cards utility</p>
+      <span style={{color: '#00ff00'}}>Read analysis →</span>
+    </Link>
+
+    {/* 4. GASSED */}
+    <Link 
+      to="/gassed-token-presale" 
+      className="review-card"
+      style={{background: '#1a1a1a', padding: '20px', borderRadius: '12px', textDecoration: 'none', color: 'white'}}
+    >
+      <h3>Gassed Token ($GASSED)</h3>
+      <p style={{opacity: 0.85}}>Presale coming soon • Fart-to-Earn meme • High viral potential</p>
+      <span style={{color: '#00ff00'}}>Read analysis →</span>
+    </Link>
+
+  </div>
+</section>
+
+        <Suspense fallback={<p>Loading FAQ...</p>}>
+          <LazyQA />
+        </Suspense>
+
+        <section className="bottom-section"></section>
+
+        <footer className="footer">
+          <Link to="/aboutus">About Us</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="#help">Help</Link>
+          <Link to="/privacy">Privacy</Link>
+           <div className="version-info">
+          <p>Work started • 04.11.2024</p>
+          <p>Version 2.0.3 • 07.03.2026 Updated</p>
+          <p className="made-by">Made by Locofantastico</p>
+          </div>
+        </footer>
+        
+        </div>
+      
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AppKitProvider>
+      <Router>
+        <Analytics />
+        <div className="support-bar">
+          <span>Advertising cooperation: <a href="mailto:ineedpizzaeveryday@email.com">email</a></span>
+          <span>•</span>
+          <a href="https://buymeacoffee.com/chefloco" target="_blank" rel="noopener noreferrer" className="bmc-link">
+            Buy us a coffee – support with fiat
+          </a>
+        </div>
+   
+      
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/lottery" element={<Home />} />
+            <Route path="/presale" element={<Home />} />
+            <Route path="/ranking" element={<Home />} />
+            <Route path="/games" element={<Home />} />
+            <Route path="/prediction" element={<Home />} />
+            <Route path="/coin-of-the-day" element={<Home />} />
+            <Route path="/aboutus" element={<LazyAboutUs />} />
+            <Route path="/contact" element={<LazyContact />} />
+            <Route path="/privacy" element={<LazyPrivacy />} />
+            <Route path="/adminbutton" element={<LazyAdminButton />} />
+              <Route path="/cup2026-solana-presale" element={<LazyCup2026Presale />} />
+              <Route path="/kwif-token-presale"     element={<LazyKwifPresale />} />
+              <Route path="/kripicard-solana-presale" element={<LazyKripicardPresale />} />
+              <Route path="/gassed-token-presale"     element={<LazyGassedPresale />} />
+          </Routes>
+       
+      </Router>
+    </AppKitProvider>
   );
 }

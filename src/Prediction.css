@@ -1,0 +1,501 @@
+/* Prediction.css – Shillboard PREMIUM 2025 – dark cyber vibe */
+.prediction-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(138, 43, 226, 0.35);
+  color: #f0f0ff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.prediction-container::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle at 30% 40%, rgba(138, 43, 226, 0.18) 0%, transparent 65%);
+  animation: pulse 10s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50%      { transform: scale(1.15); opacity: 0.75; }
+}
+
+h2 {
+  text-align: center;
+  font-size: 2.3rem;
+  font-weight: 900;
+  margin: 0 0 1.5rem;
+  background: linear-gradient(90deg, #ff00ff, #00ffff, #00ff9d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px rgba(255, 0, 255, 0.4);
+  letter-spacing: 1.2px;
+}
+
+/* ── FORM ── */
+.add-project-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 2rem;
+}
+
+.add-project-form input {
+  flex: 1;
+  min-width: 200px;
+  padding: 14px 18px;
+  font-size: 1.02rem;
+  background: rgba(20, 20, 50, 0.65);
+  border: 1px solid rgba(138, 43, 226, 0.45);
+  border-radius: 14px;
+  color: #f0f0ff;
+  transition: all 0.25s;
+}
+
+.add-project-form input:focus {
+  border-color: #00ffff;
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.35);
+  background: rgba(30, 30, 60, 0.8);
+}
+
+.add-project-form button {
+  padding: 14px 32px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #00ff9d, #00d0ff);
+  color: #0a0a1a;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0, 255, 157, 0.45);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.add-project-form button:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 255, 157, 0.65);
+  background: linear-gradient(135deg, #00ff80, #00b7eb);
+}
+
+/* ── PROJECT ROW ── */
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-row {
+  background: rgba(20, 20, 50, 0.55);
+  border-radius: 16px;
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  backdrop-filter: blur(6px);
+  align-items: center;
+  transition: all 0.22s;
+    display: grid;
+  grid-template-columns: 
+    minmax(120px, 160px)    /* ticker */
+    1fr                     /* nazwa – zajmie resztę miejsca */
+    minmax(100px, auto)     /* website */
+    100px                   /* przyciski + punkty – stała szerokość */
+    100px;                  /* downvote */
+  
+  gap: 16px 24px;           /* zwiększony odstęp poziomy wygląda lepiej */
+  padding: 16px 20px;
+  /* reszta stylów bez zmian */
+}
+
+.project-row:hover {
+  background: rgba(35, 30, 80, 0.7);
+  border-color: rgba(138, 43, 226, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(138, 43, 226, 0.25);
+}
+
+.project-ticker {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #00ffff;
+  letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+}
+
+.project-name {
+  font-size: 1.1rem;
+  color: #e0e0ff;
+  opacity: 0.92;
+}
+
+.project-website {
+  font-size: 0.95rem;
+  color: #00d0ff;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.project-website:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-shadow: 0 0 10px rgba(0, 208, 255, 0.6);
+}
+
+/* ── VOTES – ładniejsze, neonowe guziki ── */
+.votes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: flex-end;
+}
+
+.vote-btn {
+  width: 46px;
+  height: 46px;
+  font-size: 1.6rem;
+  font-weight: bold;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 0 8px currentColor;
+}
+
+.vote-btn.up {
+  background: linear-gradient(145deg, #00ff9d, #39ff9a);
+  color: #0a1a0a;
+  box-shadow: 0 6px 20px rgba(57, 255, 154, 0.55);
+}
+
+.vote-btn.up:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 35px rgba(57, 255, 154, 0.75);
+}
+
+.vote-btn.down {
+  background: linear-gradient(145deg, #ff4d88, #ff3366);
+  color: white;
+  box-shadow: 0 6px 20px rgba(255, 77, 136, 0.55);
+}
+
+.vote-btn.down:hover:not(:disabled) {
+  transform: translateY(2px) scale(1.08);
+  box-shadow: 0 12px 35px rgba(255, 77, 136, 0.75);
+}
+
+.vote-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.score {
+  min-width: 60px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 0 12px currentColor;
+}
+
+.positive { color: #39ff9a; }
+.negative { color: #ff4d88; }
+
+/* ── LOADER, MESSAGES, RULES ── */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.pulse-loader {
+  width: 70px;
+  height: 70px;
+  border: 6px solid rgba(138, 43, 226, 0.25);
+  border-top: 6px solid #8a2be2;
+  border-radius: 50%;
+  animation: spin 1s linear infinite, glowPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 15px rgba(138, 43, 226, 0.5); }
+  50%     { box-shadow: 0 0 35px rgba(138, 43, 226, 0.9); }
+}
+
+.message,
+.connect-wallet-msg,
+.empty-list,
+.rules-info {
+  text-align: center;
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+}
+
+.message.success { 
+  background: rgba(57, 255, 154, 0.18); 
+  border: 1px solid rgba(57,255,154,0.5); 
+  color: #39ff9a; 
+}
+.message.error { 
+  background: rgba(255, 77, 136, 0.18); 
+  border: 1px solid rgba(255,77,136,0.5); 
+  color: #ff4d88; 
+}
+
+.rules-info {
+  font-size: 0.85rem;
+  color: #aaaaff;
+  opacity: 0.75;
+  margin-top: 2rem;
+}
+
+/* Mobile adjustments */
+@media (max-width: 767px) {
+  .project-row {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  
+  .project-ticker { font-size: 1.3rem; }
+  .project-name   { font-size: 1rem; margin-left: 8px; }
+  
+  .vote-btn { width: 42px; height: 42px; font-size: 1.45rem; }
+  .score    { font-size: 1.25rem; min-width: 52px; }
+}
+
+/* Prediction.css – mniejsza wersja (~10–15% mniejsza) */
+
+.prediction-container {
+  max-width: 900px;                    /* ← było 1000px → zmniejszamy o ~10% */
+  margin: 0 auto;
+  padding: 20px 14px;                  /* ← zmniejszamy padding z 24px → 20px */
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border-radius: 20px;                 /* trochę mniejsze zaokrąglenie */
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(138, 43, 226, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Zmniejszamy skalę wewnętrznych elementów o ~10% */
+h2 {
+  font-size: 2.05rem;                  /* ← z 2.3rem */
+  margin: 0 0 1.2rem;
+  /* reszta bez zmian */
+}
+
+.add-project-form {
+  gap: 12px;                           /* ← było 14px */
+  margin-bottom: 1.6rem;               /* ← było 2rem */
+}
+
+.add-project-form input {
+  padding: 12px 16px;                  /* ← z 14px 18px */
+  font-size: 0.96rem;                  /* ← z 1.02rem */
+}
+
+.add-project-form button {
+  padding: 12px 28px;                  /* ← mniejsze */
+  font-size: 0.98rem;                  /* ← z 1.05rem */
+}
+
+/* Projekt rows – kompresja */
+.project-row {
+  grid-template-columns: 120px 1fr auto 140px;  /* ← mniejsze kolumny */
+  gap: 14px;                           /* ← było 16px */
+  padding: 14px 18px;                  /* ← było 16px 20px */
+}
+
+.project-ticker {
+  font-size: 1.32rem;                  /* ← z 1.45rem */
+}
+
+.project-name {
+  font-size: 1rem;                     /* ← z 1.1rem */
+}
+
+.project-website {
+  font-size: 0.88rem;                  /* ← z 0.95rem */
+}
+
+/* Główne zmniejszenie guzików głosowania */
+.votes {
+  gap: 12px;                           /* ← było 14px */
+}
+
+.vote-btn {
+  width: 42px;                         /* ← z 46px */
+  height: 42px;                        /* ← z 46px */
+  font-size: 1.45rem;                  /* ← z 1.6rem */
+}
+
+.score {
+  min-width: 54px;                     /* ← z 60px */
+  font-size: 1.25rem;                  /* ← z 1.4rem */
+}
+
+/* Loader też mniejszy */
+.pulse-loader {
+  width: 62px;
+  height: 62px;
+  border-width: 5px;
+}
+
+/* Zmniejszamy marginesy komunikatów */
+.message,
+.connect-wallet-msg,
+.empty-list,
+.rules-info {
+  margin: 12px 0;                      /* ← było 16px */
+  padding: 12px;                       /* ← było 14px */
+  font-size: 0.9rem;
+}
+
+.rules-info {
+  margin-top: 1.4rem;                  /* ← było 2rem */
+}
+
+/* ──────────────────────────────────────────────────── */
+/*        MOBILE FIX – zapobiega rozpychaniu i lewemu offsetowi  */
+/* ──────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .prediction-container {
+    padding: 16px 12px;                  /* mniejszy padding boczny */
+    margin: 0 -12px;                     /* kompensuje padding rodzica jeśli jest */
+    width: 100vw;                        /* wypełnia całą szerokość ekranu */
+    max-width: 100vw;
+    box-sizing: border-box;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);         /* centruje idealnie bez marginesów */
+  }
+
+  .projects-list {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+
+  .project-row {
+    /* Zmieniamy grid na prostszy układ – stack pionowy + flex na kluczowych elementach */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 14px;
+    grid-template-columns: none !important; /* nadpisujemy desktopowy grid */
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .project-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .votes {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  /* Zapobiegamy jakimkolwiek bocznym przesunięciom */
+  .project-info > *, .votes, .project-ticker, .project-name, .project-website {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+@media (max-width: 767px) {
+  .prediction-container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    margin-left: -12px !important;     /* kompensuje padding rodzica */
+    margin-right: -12px !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;  /* idealnie centruje */
+    overflow-x: hidden !important;
+  }
+
+  .projects-list,
+  .project-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .project-row {
+    padding: 16px 14px !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────── */
+/*        MOBILE – Prediction mniejszy + bezpieczny padding  */
+/* ──────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .prediction-container {
+    /* Zamiast 100vw → mniejszy, z marginesami po bokach */
+    width: calc(100% - 32px) !important;        /* 16px z każdej strony */
+    max-width: calc(100% - 32px) !important;
+    margin: 0 auto !important;                  /* centruje */
+    padding: 20px 16px !important;              /* wewnętrzny padding */
+    
+    /* Zapobiegamy jakimkolwiek przesunięciom */
+    margin-left: auto !important;
+    margin-right: auto !important;
+    left: auto !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Kontener listy projektów też bezpieczny */
+  .projects-list {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Każdy wiersz projektu – dopasowany do mniejszego kontenera */
+  .project-row {
+    width: 100% !important;
+    padding: 16px 14px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Dodatkowy bezpiecznik – nic nie może wyjść poza kontener */
+  .project-info,
+  .votes {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

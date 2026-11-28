@@ -1,0 +1,350 @@
+/* Presale.css – wyczyszczona wersja 2025/2026 */
+
+.presale-container {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.presale-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+  animation: pulse 8s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
+}
+
+/* ── Header (3 fazy) ── */
+.presale-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: rgba(17, 17, 17, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(138, 43, 226, 0.4);
+  backdrop-filter: blur(8px);
+}
+
+.presale-header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100px;
+  flex: 1 1 120px;
+  text-align: center;
+}
+
+.presale-logo-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.presale-token-logo,
+.presale-token-placeholder {
+  width: clamp(64px, 18vw, 88px);
+  height: clamp(64px, 18vw, 88px);
+  border-radius: 50%;
+  object-fit: contain;
+  border: 3px solid rgba(0, 255, 157, 0.6);
+  box-shadow: 0 0 20px rgba(0, 255, 157, 0.4);
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px;
+}
+
+.presale-token-placeholder {
+  border-color: rgba(0, 255, 157, 0.5);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  font-size: clamp(2.8rem, 10vw, 4rem);
+  font-weight: 900;
+  color: #00ff9d;
+  text-shadow: 0 0 12px rgba(0, 255, 157, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.presale-header-title {
+  font-size: clamp(1.3rem, 4.5vw, 1.6rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, #00ff9d, #00d0ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.presale-header-subtitle {
+  font-size: clamp(0.78rem, 3vw, 0.9rem);
+  color: #aaa;
+  margin-top: 4px;
+  line-height: 1;
+}
+
+/* ── Main Title ── */
+.presale-main-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(90deg, #ff00ff, #00ffff, #00ff9d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0 0 20px 0;
+  text-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+  letter-spacing: 2px;
+}
+
+/* ── Input ── */
+.presale-input {
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  padding: 14px 20px;
+  margin: 16px auto 24px;
+  display: block;
+  background: rgba(0, 0, 0, 0.5);
+  border: 2px solid #8a2be2;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 1.1rem;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.presale-input:focus {
+  outline: none;
+  border-color: #00ff9d;
+  box-shadow: 0 0 20px rgba(0, 255, 157, 0.4);
+}
+
+/* ── Buy Button ── */
+.presale-buy-wrapper {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.presale-buy {
+  width: 100%;
+  padding: 18px 40px;
+  font-size: 1.4rem;
+  font-weight: bold;
+  background: linear-gradient(135deg, #00ff9d, #00d0ff);
+  color: #000;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0, 255, 157, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.presale-buy:hover:not(:disabled) {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 255, 157, 0.6);
+  background: linear-gradient(135deg, #00ff80, #00b7eb);
+}
+
+.presale-buy:disabled {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* ── Messages & Links ── */
+.presale-message {
+  margin: 16px 0;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 1rem;
+  white-space: pre-line;
+  border-left: 4px solid #00ff9d;
+}
+
+.presale-tx-link {
+  display: block;
+  text-align: center;
+  margin: 16px 0;
+  color: #00d0ff;
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+/* ── Phase Info & Progress ── */
+.presale-phase-info {
+  margin: 20px 0;
+  padding: 16px;
+  background: rgba(17, 17, 17, 0.7);
+  border: 1px solid rgba(138, 43, 226, 0.5);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.presale-phase-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #00ff9d;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.presale-phase-details {
+  font-size: 0.95rem;
+  color: #ddd;
+  text-align: center;
+}
+
+.presale-progress-wrapper {
+  margin: 20px 0;
+}
+
+.presale-progress-label {
+  text-align: center;
+  font-size: 1rem;
+  color: #aaa;
+  margin-bottom: 8px;
+}
+
+.presale-progress-bar {
+  width: 100%;
+  height: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #8a2be2;
+  box-shadow: inset 0 0 20px rgba(138, 43, 226, 0.3);
+}
+
+.presale-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00ff9d, #00d0ff);
+  border-radius: 8px;
+  width: 0;
+  transition: width 0.8s ease;
+  box-shadow: 0 0 20px rgba(0, 255, 157, 0.7);
+}
+
+.presale-progress-text {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #00ff9d;
+  text-shadow: 0 0 10px #00ff9d;
+}
+
+/* ── Footer ── */
+.presale-footer-info {
+  margin-top: 20px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: #aaa;
+  text-align: center;
+}
+
+/* ── RESPONSIVENESS ── */
+
+@media (max-width: 640px) {
+  .presale-header {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 16px;
+  }
+
+  .presale-header-section {
+    width: 100%;
+    max-width: 280px;
+    flex: unset;
+  }
+
+  .presale-logo-section {
+    flex-direction: row;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .presale-token-logo,
+  .presale-token-placeholder {
+    width: 68px;
+    height: 68px;
+  }
+
+  .presale-token-placeholder {
+    font-size: 2.6rem;
+  }
+
+  .presale-header-title {
+    font-size: 1.5rem;
+  }
+
+  .presale-header-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .presale-main-title {
+    font-size: 2rem;
+  }
+
+  .presale-input {
+    max-width: 100%;
+    padding: 16px 18px;
+  }
+
+  .presale-buy {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .presale-logo-section {
+    gap: 12px;
+  }
+
+  .presale-token-logo,
+  .presale-token-placeholder {
+    width: 60px;
+    height: 60px;
+  }
+
+  .presale-token-placeholder {
+    font-size: 2.3rem;
+  }
+
+  .presale-header-title {
+    font-size: 1.35rem;
+  }
+}

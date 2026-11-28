@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cookingcrypto.org/sitemap.xml

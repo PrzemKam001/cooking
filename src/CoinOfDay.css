@@ -1,62 +1,314 @@
 .coin-of-day {
-    padding: 20px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background: #f9f9f9;
-    max-width: 400px;
-    margin: auto;
-  }
-  
-  .coin-details p {
-    margin: 5px 0;
-  }
-  
-  .coin-details a {
-    color: #0073e6;
-    text-decoration: none;
-  }
-  
-  .coin-details a:hover {
-    text-decoration: underline;
-  }
-  
-  button {
-    margin-top: 20px;
-    padding: 10px 15px;
-    background: #0073e6;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  
-  button:disabled {
-    background: #ccc;
-    cursor: not-allowed;
-  }
+  position: relative;
+  background: rgba(15, 15, 35, 0.90);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 255, 159, 0.25);
+  border-radius: 18px;
+  padding: 1.1rem 1.25rem;           /* minimalny padding */
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transition: all 0.4s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;                     /* ważne – wypełnia dostępną wysokość w kolumnie */
+  min-height: 280px;                /* tylko minimalna wysokość – nigdy nie będzie mniejszy */
+}
 
-  .coin-details {
-    transition: filter 0.5s ease;
-  }
-    
-  
-  .coin-details.blurred {
-    filter: blur(8px);
-    pointer-events: none;
-  }
+.coin-of-day:hover {
+  border-color: #00ff9f;
+  box-shadow: 0 15px 40px rgba(0, 255, 159, 0.22);
+  transform: translateY(-4px);
+}
 
-  .blurred {
-    filter: blur(5px);
+/* Tło */
+.coin-bg {
+  position: absolute;
+  inset: 0;
+  background: url('https://i.imgur.com/iPUMolT.png') center/cover no-repeat;
+  opacity: 0.4;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.coin-of-day > * { position: relative; z-index: 1; }
+
+/* Nagłówek – zawsze na górze, nie ucina się */
+.coin-header {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.coin-header h2 {
+  font-size: 1.45rem;
+  margin: 0 0 0.2rem 0;
+  font-weight: 900;
+  background: linear-gradient(90deg, #00ff9f, #00d0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.counter {
+  font-size: 0.78rem;
+  color: rgba(0, 255, 159, 0.9);
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* STAN ZABLOKOWANY – przycisk ZAWSZE widoczny */
+.locked-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0;
+  text-align: center;
+}
+
+.locked-background {
+  position: absolute;
+  inset: 0;
+  background: center/cover no-repeat;
+  opacity: 0.45;
+  z-index: 0;
+  pointer-events: none;
+  filter: brightness(0.9) contrast(1.1);
+}
+
+.coin-of-day > * {
+  position: relative;
+  z-index: 1;
+}
+
+.locked-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem;
+  border-radius: 16px;
+  text-align: center;
+  color: white;
+  min-height: 280px;
+  z-index: 1;
+}
+
+/* Ciemna nakładka – dzięki temu tekst jest idealnie czytelny */
+.locked-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 15, 35, 0.82);
+  backdrop-filter: blur(2px);
+  z-index: -1;
+}
+
+/* Upewnij się, że tekst i przycisk są nad nakładką */
+.locked-content h3,
+.locked-content .price,
+.locked-content .unlock-btn,
+.locked-content .wallet-warning {
+  position: relative;
+  z-index: 2;
+}
+
+/* Przycisk – lepszy kontrast na tle */
+.unlock-btn {
+  background: linear-gradient(135deg, #00ff9f, #00d0ff) !important;
+  color: #000 !important;
+  font-weight: 800;
+  padding: 0.9rem 2.4rem;
+  border-radius: 50px;
+  box-shadow: 0 6px 20px rgba(0, 255, 159, 0.5);
+  transition: all 0.3s ease;
+}
+
+.unlock-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 30px rgba(0, 255, 159, 0.7);
+}
+
+.locked-content h3 {
+  font-size: 1.65rem;
+  margin: 0;
+  color: #00ff9f;
+  text-shadow: 0 0 16px rgba(0, 255, 159, 0.5);
+}
+
+.price {
+  font-size: 1.15rem;
+  margin: 0;
+  color: #e0e0e0;
+}
+
+.price strong {
+  color: #00ff9f;
+  font-size: 1.32rem;
+}
+
+.unlock-btn {
+  background: linear-gradient(135deg, #00ff9f, #00d0ff);
+  color: #000;
+  border: none;
+  padding: 0.8rem 2.1rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 16px rgba(0, 255, 159, 0.4);
+}
+
+.unlock-btn:hover:not(:disabled) {
+  transform: scale(1.07) translateY(-2px);
+}
+
+/* STAN ODBLOKOWANY – MAX gęstość, zero pustych przestrzeni */
+.unlocked-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.unlocked-state h3 {
+  font-size: 1.7rem;
+  text-align: center;
+  margin: 0 0 0.6rem 0;
+  color: #00ff9f;
+  text-shadow: 0 0 16px rgba(0, 255, 159, 0.6);
+}
+
+/* Lista danych – ultra gęsta */
+.details-grid {
+  flex: 1;
+  display: grid;
+  gap: 0.35rem;                    /* minimalny odstęp – możesz dodać 10 linijek */
+  font-size: 0.92rem;
+  overflow-y: auto;                /* jak będzie za dużo – scroll */
+  padding-right: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.details-grid::-webkit-scrollbar {
+  width: 4px;
+}
+
+.details-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.details-grid::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 159, 0.4);
+  border-radius: 2px;
+}
+
+.details-grid p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 255, 159, 0.08);
+  padding: 0.38rem 0.7rem;
+  border-radius: 8px;
+  border-left: 2.5px solid #00ff9f;
+  min-height: 32px;
+  font-weight: 500;
+}
+
+.details-grid span:first-child {
+  color: rgba(0, 255, 159, 0.95);
+  font-weight: 700;
+  min-width: 88px;
+  font-size: 0.89rem;
+}
+
+/* Przycisk Community – mały, zawsze na dole, zawsze widoczny */
+.community-link {
+  margin: 0.4rem auto 0;
+  padding: 0.58rem 1.5rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #00d0ff, #0099ff);
+  color: white;
+  border-radius: 50px;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(0, 208, 255, 0.3);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  width: fit-content;
+}
+
+.community-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 208, 255, 0.45);
+}
+
+/* Mobile – jeszcze ciaśniej */
+@media (max-width: 768px) {
+  .coin-of-day { padding: 0rem 0rem; }
+  .coin-header h2 { font-size: 1.38rem; }
+  .unlocked-state h3 { font-size: 1.6rem; }
+  .details-grid { gap: 0.3rem; font-size: 0.9rem; }
+  .details-grid p { padding: 0.35rem 0.65rem; }
+  .unlock-btn { padding: 0.75rem 1.9rem; font-size: 0.98rem; }
+}
+
+/* Na mobile robimy responsywny znak zapytania */
+.loading-mystery {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;                    /* ← odstęp między ? a tekstem */
+  padding: 20px;
+  z-index: 2;
+  color: white;
+  text-align: center;
+  text-shadow: 0 3px 12px rgba(0,0,0,0.85);
+}
+
+.mystery-symbol {
+  font-size: clamp(100px, 35vw, 180px);  /* ← super ważna linia! skaluje się płynnie */
+  font-weight: 900;
+  line-height: 0.9;
+  background: linear-gradient(135deg, #ffd700, #ffaa00, #ff6b00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pulse 2.6s ease-in-out infinite;
+  user-select: none;
+}
+
+.loading-text {
+  font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+  font-weight: 500;
+  margin: 0;
+  opacity: 0.92;
+  letter-spacing: 0.4px;
+}
+
+/* Pulsowanie – delikatniejsze na telefonie */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.88;
   }
-  
-  .blur {
-    filter: blur(5px);
-    pointer-events: none;
-    user-select: none;
+  50% {
+    transform: scale(1.08);        /* ← mniejszy skok na mobile, wygląda lepiej */
+    opacity: 1;
   }
-  
-  .no-blur {
-    filter: none;
-    pointer-events: auto;
-    user-select: auto;
+}
+
+/* Media query – bardzo małe ekrany (np. stare iPhone'y) */
+@media (max-width: 360px) {
+  .mystery-symbol {
+    font-size: clamp(80px, 32vw, 140px);
   }
+}

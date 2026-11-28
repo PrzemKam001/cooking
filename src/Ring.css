@@ -1,0 +1,289 @@
+/* Ring.css – PREMIUM NEON 2025 – SPÓJNY Z LOTTERY.CSS */
+
+.ring-container {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.ring-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+  animation: pulse 8s infinite;
+  pointer-events: none;
+}
+
+/* Canvas – mniejszy na mobile, idealnie centrowany */
+.ring-canvas {
+  width: clamp(240px, 75vw, 340px);
+  height: clamp(240px, 75vw, 340px);
+  max-width: 100%;
+  border-radius: 20px;
+  border: 2px solid rgba(138, 43, 226, 0.5);
+  box-shadow: 0 10px 30px rgba(138, 43, 226, 0.4);
+  background: #0a0a1a;
+}
+
+/* Shake – bardziej subtelny i elegancki */
+.shake {
+  animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  10%,30%,50%,70%,90% { transform: translateX(-4px); }
+  20%,40%,60%,80% { transform: translateX(4px); }
+}
+
+/* Neonowy tytuł – jak w Lottery */
+.stage-title {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, #ff00ff, #00ffff, #00ff9d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+  letter-spacing: 1.5px;
+  text-align: center;
+  margin: 0.5rem 0 1rem;
+}
+
+/* Buy Tickets stage – centrowany, premium */
+.buy-stage,
+.choose-stage,
+.start-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  max-width: 360px;
+}
+
+.ticket-input {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.ticket-input label {
+  font-size: 1.1rem;
+  color: #00ff9d;
+  font-weight: 700;
+}
+
+.ticket-input input {
+  width: 100%;
+  max-width: 160px;
+  padding: 0.8rem;
+  font-size: 1.15rem;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(138, 43, 226, 0.5);
+  border-radius: 12px;
+  color: #fff;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.cost {
+  font-size: 1.25rem;
+  color: #00ff9d;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(0, 255, 157, 0.6);
+}
+
+/* Neonowe przyciski – jak lottery-buy */
+.neon-btn {
+  padding: 16px 40px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0, 255, 157, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.buy-button {
+  background: linear-gradient(135deg, #ff0066, #ff00ff, #ff3399);
+  color: white;
+}
+
+.start-button {
+  background: linear-gradient(135deg, #00ff9d, #00d0ff);
+  color: #000;
+}
+
+.neon-btn:hover:not(:disabled) {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 255, 157, 0.6);
+}
+
+.neon-btn:disabled {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Wybór gracza – okrągłe, neonowe */
+.player-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.8rem, 3vw, 1.2rem);
+  justify-content: center;
+}
+
+.player-btn {
+  width: clamp(60px, 18vw, 80px);
+  height: clamp(60px, 18vw, 80px);
+  border-radius: 50%;
+  border: 3px solid rgba(138, 43, 226, 0.5);
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+}
+
+.player-btn.selected {
+  border-color: #00ff9d;
+  box-shadow: 0 0 30px rgba(0,255,159,0.8);
+  transform: scale(1.15);
+}
+
+/* HUD – neonowy pasek */
+.neon-hud {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 380px;
+  padding: 0.8rem 1.2rem;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50px;
+  border: 1px solid rgba(138, 43, 226, 0.4);
+  backdrop-filter: blur(10px);
+  font-size: clamp(0.95rem, 3.2vw, 1.1rem);
+  color: #00ff9d;
+  text-shadow: 0 0 10px rgba(0, 255, 159, 0.6);
+}
+
+/* Win overlay – dramatyczny efekt */
+.win-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(10, 15, 35, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+
+.neon-win {
+  font-size: clamp(2.2rem, 8vw, 3.5rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, #00ff9d, #ff00ff, #00d0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(0, 255, 159, 0.8);
+  animation: glowText 2s infinite alternate;
+}
+
+@keyframes glowText {
+  from { text-shadow: 0 0 20px rgba(0, 255, 159, 0.6); }
+  to   { text-shadow: 0 0 50px rgba(0, 255, 159, 1); }
+}
+
+.play-again {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  color: #00ff9d;
+}
+
+/* Message – jak w Lottery */
+.message {
+  margin: 1rem 0;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  font-size: 1rem;
+  max-width: 90%;
+  text-align: center;
+  border-left: 4px solid #00ff9d;
+}
+
+.message.error {
+  border-left-color: #ff3366;
+  color: #ff3366;
+}
+
+/* Responsywność – idealna na telefon */
+@media (max-width: 768px) {
+  .ring-container {
+    padding: 16px;
+  }
+
+  .ring-canvas {
+    width: clamp(200px, 85vw, 280px);
+    height: clamp(200px, 85vw, 280px);
+  }
+
+  .stage-title {
+    font-size: clamp(1.4rem, 5vw, 1.8rem);
+  }
+
+  .neon-btn {
+    padding: 14px 32px;
+    font-size: 1.05rem;
+  }
+
+  .player-btn {
+    width: 70px;
+    height: 70px;
+  }
+
+  .neon-hud {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .ring-canvas {
+    width: clamp(180px, 90vw, 240px);
+    height: clamp(180px, 90vw, 240px);
+  }
+
+  .neon-btn {
+    padding: 12px 28px;
+    font-size: 0.98rem;
+  }
+}

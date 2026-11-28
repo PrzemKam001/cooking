@@ -1,164 +1,155 @@
 import { useEffect, useState } from 'react';
 import { PublicKey, Transaction, SystemProgram } from '@solana/web3.js';
 import axios from 'axios';
+import './CoinOfDay.css';
 
-function CoinOfTheDay({ connection, address }) {
+function CoinOfDay({ connection, address }) {
   const [coinDetails, setCoinDetails] = useState(null);
-  const [isHidden, setIsHidden] = useState(true);
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [loadingUnlock, setLoadingUnlock] = useState(true);
   const [sending, setSending] = useState(false);
-  const [transactionCount, setTransactionCount] = useState(0);
 
-  // Ustaw API_URL z zmiennej środowiskowej
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:10000';
 
-  // Funkcja pobierania danych monety
   const fetchCoinDetails = async () => {
     try {
       const response = await axios.get(`${API_URL}/coinOfDay`);
       setCoinDetails(response.data);
-      setIsHidden(response.data.isHidden);
     } catch (error) {
-      console.error('Błąd podczas pobierania danych monety dnia:', error);
+      console.error('Error fetching Coin of the Day:', error);
     }
   };
 
-  const fetchTransactionCount = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/transactionCount`);
-      setTransactionCount(response.data.count);
-    } catch (error) {
-      console.error('Błąd podczas pobierania liczby transakcji:', error);
-    }
-  };
-
-  const addTransaction = async (transactionSignature) => {
-    try {
-      await axios.post(`${API_URL}/addTransaction`, { signature: transactionSignature });
-      fetchTransactionCount();
-    } catch (error) {
-      console.error('Błąd dodawania transakcji:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchCoinDetails();
-    fetchTransactionCount();
-  }, []);
-
-  // Funkcja potwierdzania transakcji z wydłużonym limitem czasowym
-  const confirmTransactionWithTimeout = async (connection, txid, timeout = 60000) => {
-    const start = Date.now();
-    let confirmed = false;
-
-    while (Date.now() - start < timeout) {
-      try {
-        const status = await connection.getSignatureStatus(txid, { searchTransactionHistory: true });
-        if (status && status.value && status.value.confirmationStatus === 'confirmed') {
-          confirmed = true;
-          break;
-        }
-      } catch (error) {
-        console.error("Error checking transaction status:", error);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-    }
-
-    if (!confirmed) {
-      throw new Error("Transaction confirmation timed out.");
-    }
-
-    console.log("Transaction confirmed:", txid);
-  };
-
-  // Główna funkcja wysyłania SOL
-  const sendSol = async (lamports) => {
+  const checkIfUnlocked = async () => {
     if (!address) {
-      alert('Proszę połączyć portfel, aby wysłać SOL.');
+      setIsUnlocked(false);
+      setLoadingUnlock(false);
       return;
     }
 
     try {
-      const senderPublicKey = new PublicKey(address);
-      const recipientPublicKey = new PublicKey('HFtPNBwf85W84TYJpBLED2LnbZiE1vHGZuYC8bQWfxJn');
+      const response = await axios.get(`${API_URL}/api/is-coin-unlocked?address=${address}`);
+      setIsUnlocked(response.data.unlocked);
+    } catch (error) {
+      console.error('Error checking unlock status:', error);
+      setIsUnlocked(false);
+    }
+    setLoadingUnlock(false);
+  };
+
+  const unlockCoin = async () => {
+    if (!address || !connection) return;
+
+    setSending(true);
+    try {
+      const sender = new PublicKey(address);
+      const recipient = new PublicKey('GvsBqGfzrbE4j4hkbUCppJPfMfejWwpJzkGD8UuQcRZr');
+      const lamports = 0.009 * 1_000_000_000;
 
       const { blockhash } = await connection.getLatestBlockhash();
+      const tx = new Transaction({ recentBlockhash: blockhash, feePayer: sender }).add(
+        SystemProgram.transfer({ fromPubkey: sender, toPubkey: recipient, lamports })
+      );
 
-      const transferInstruction = SystemProgram.transfer({
-        fromPubkey: senderPublicKey,
-        toPubkey: recipientPublicKey,
-        lamports,
-      });
+      const signed = await window.solana.signTransaction(tx);
+      const txid = await connection.sendRawTransaction(signed.serialize());
+      await connection.confirmTransaction(txid);
 
-      const transaction = new Transaction({
-        recentBlockhash: blockhash,
-        feePayer: senderPublicKey,
-      }).add(transferInstruction);
+      // Powiadamiamy backend o odblokowaniu
+      await axios.post(`${API_URL}/api/unlock-coin`, { address });
 
-      setSending(true);
-
-      const signedTransaction = await window.solana.signTransaction(transaction);
-      const txid = await connection.sendRawTransaction(signedTransaction.serialize(), {
-        skipPreflight: false,
-      });
-
-      console.log('Transaction sent. Waiting for confirmation...', txid);
-      await confirmTransactionWithTimeout(connection, txid, 60000);
-
-      alert('Sent 0.02 SOL!');
-      console.log('Transaction ID:', txid);
-
-      await addTransaction(txid);
-
-      const response = await axios.post(`${API_URL}/update-coin-visibility`, {
-        isHidden: false,
-      });
-
-      if (response.status === 200) {
-        console.log('Backend updated successfully:', response.data);
-        setIsHidden(false);
-      } else {
-        console.error('Failed to update backend:', response.data);
-        alert('Failed to update coin visibility.');
-      }
-    } catch (error) {
-      console.error('Transaction error:', error.message || error);
-      alert('An error occurred while processing the transaction. Check the logs for details.');
+      setIsUnlocked(true);
+      alert('Thank you! Coin of the Day unlocked! 🎉');
+    } catch (err) {
+      console.error(err);
+      alert('Transaction failed. Try again.');
     } finally {
       setSending(false);
     }
   };
 
-  if (!coinDetails) {
-    return <div>Ładowanie danych monety dnia...</div>;
-  }
+  useEffect(() => {
+    fetchCoinDetails();
+    checkIfUnlocked();
+  }, [address]);
 
+if (!coinDetails || loadingUnlock) {
   return (
-    <div className="coin-container">
-      <p>Liczba transakcji: {transactionCount}</p>
-      <button
-        onClick={() => sendSol(0.02 * 1_000_000_000)}
-        disabled={sending}
+    <div className="coin-of-day">
+      <div
+        className="locked-content loading-state"
+        style={{
+          backgroundImage: 'url(https://i.imgur.com/iPUMolT.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          borderRadius: '16px',
+          overflow: 'hidden',
+          position: 'relative',
+          minHeight: '320px',          // ← mniejsza minimalna wysokość na telefonie
+          height: '50vh',              // ← bardzo dobrze wygląda na mobile
+          maxHeight: '500px',
+        }}
       >
-        {sending ? 'Wysyłanie...' : 'Odblokuj szczegóły za 0.02 SOL'}
-      </button>
-      <div>
-        {isHidden ? (
-          <h1>PAY TO SHOW IT</h1>
-        ) : (
-          <div>
-            <h1>{coinDetails.coinName}</h1>
-            <p>Ticker: {coinDetails.ticker}</p>
-            <p>Blockchain: {coinDetails.blockchain}</p>
-            <p>Max Supply: {coinDetails.maxSupply}</p>
-            <p>Price: {coinDetails.price}</p>
-            <a href={coinDetails.communityLink} target="_blank" rel="noopener noreferrer">
-              Community Link
-            </a>
-          </div>
-        )}
+        <div className="locked-overlay" style={{ opacity: 0.82 }} /> {/* lekko mocniejszy overlay */}
+
+        <div className="loading-mystery">
+          <div className="mystery-symbol">?</div>
+          <p className="loading-text">Discovering Today's Mystery...</p>
+        </div>
       </div>
     </div>
   );
 }
 
-export default CoinOfTheDay;
+  if (!isUnlocked) {
+    return (
+      <div className="coin-of-day">
+        <div className="locked-state">
+          <div 
+            className="locked-content"
+            style={{
+              backgroundImage: 'url(https://i.imgur.com/iPUMolT.png)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              borderRadius: '16px',
+              overflow: 'hidden',
+            }}
+          >
+            <div className="locked-overlay"></div>
+            <h3>Watch Coin of the Day</h3>
+            <p className="price">Cost <strong>0.02 SOL</strong> to discover</p>
+            <button
+              onClick={unlockCoin}
+              disabled={sending || !address}
+              className="unlock-btn"
+            >
+              {sending ? 'Unlocking...' : 'Unlock Now'}
+            </button>
+            {!address && <p className="wallet-warning">Connect wallet to unlock</p>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="coin-of-day">
+      <div className="unlocked-state">
+        <h3>{coinDetails.coinName}</h3>
+        <div className="details-grid">
+          <p><span>Ticker:</span> {coinDetails.ticker}</p>
+          <p><span>Blockchain:</span> {coinDetails.blockchain}</p>
+          <p><span>Max Supply:</span> {coinDetails.maxSupply?.toLocaleString() || 'Infinite'}</p>
+          <p><span>Price:</span> ${coinDetails.price || '—'}</p>
+          {coinDetails.communityLink && (
+            <a href={coinDetails.communityLink} target="_blank" rel="noopener noreferrer" className="community-link">
+              Join Community
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CoinOfDay;

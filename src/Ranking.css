@@ -1,62 +1,379 @@
+/* Ranking.css – FINAL PREMIUM 2025 – LAPTOP: WSZYSTKO OBOK + CENTROWANE, MOBILE: WĄSKIE + CENTROWANE */
+
 .ranking-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-  }
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 28px);
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ranking-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+  animation: pulse 8s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+/* Tytuł */
+.ranking-container h2 {
+  text-align: center;
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, #ff00ff, #00ffff, #00ff9d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0 0 1.2rem;
+  text-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+  letter-spacing: 2px;
+}
+
+/* Info box – centrowany */
+.ranking-info-box {
+  text-align: center;
+  font-size: clamp(0.9rem, 3.2vw, 1rem);
+  line-height: 1.45;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0 0 1.5rem;
+  border-left: 4px solid #00ff9d;
+}
+
+/* INPUT + PRZYCISK + SHOPPING – LAPTOP: WSZYSTKO W JEDNEJ LINI, CENTROWANE */
+.input-container {
+  display: flex;
+  flex-wrap: nowrap;                       /* na laptopie – jedna linia */
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 18px);
+  margin: 1.2rem auto;
+  width: 100%;
+  max-width: 720px;                        /* szerzej, żeby input nie był za wąski */
+}
+
+/* Input – czytelny, obok przycisku */
+.input-container input {
+  flex: 1 1 900px;
+  max-width: 450px;
+  padding: 14px 20px;
+  font-size: clamp(1rem, 3vw, 1.1rem);
+  background: rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(138, 43, 226, 0.6);
+  border-radius: 50px;
+  color: #fff;
+  backdrop-filter: blur(8px);
+  text-align: center;
+}
+
+/* Przycisk Connect/Join – obok inputa */
+.input-container button {
+  flex: 0 0 auto;
+  padding: 14px 32px;
+  font-size: clamp(1rem, 3vw, 1.1rem);
+  background: linear-gradient(135deg, #00ff9d, #00d0ff);
+  color: #000;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0, 255, 157, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
   
-  .instruction {
-    margin-bottom: 10px;
-    font-size: 14px;
-    color: #555;
-  }
-  
+}
+
+/* Shopping buttons – mikroskopijne oczka obok na laptopie */
+.shopping-buttons {
+  display: flex;
+  gap: clamp(6px, 1.2vw, 10px);
+  justify-content: center;
+  margin: 0.6rem 0 0;
+  width: 100%;
+  max-width: 720px;
+}
+
+.shop-btn {
+  width: clamp(38px, 6vw, 44px);           /* najmniejsze sensowne oczka */
+  height: clamp(38px, 6vw, 44px);
+  border-radius: 50%;
+  background: rgba(30, 30, 60, 0.95);
+  border: 1.5px solid rgba(138, 43, 226, 0.7);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.shop-btn:hover {
+  transform: scale(1.15);
+  border-color: #00ff9d;
+}
+
+.shop-btn .emoji {
+  font-size: clamp(1.1rem, 3.5vw, 1.4rem);  /* mikro emoji */
+  line-height: 1;
+  margin: 0 !important;
+}
+
+.shop-btn .price {
+  display: none;                           /* całkowicie usuń cenę – za mała */
+}
+
+/* Tooltip tylko na desktopie */
+.shop-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 10, 30, 0.98);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+.shop-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  bottom: 46px;
+}
+
+/* Lista rankingu */
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 50px 1fr 120px;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(17, 17, 17, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(138, 43, 226, 0.4);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.ranking-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(138, 43, 226, 0.3);
+  border-color: #00ff9d;
+}
+
+.ranking-item span:nth-child(1) { font-size: 1.6rem; font-weight: 900; color: #ffd700; text-shadow: 0 0 12px #ffd700; }
+.ranking-item span:nth-child(2) { font-weight: bold; color: #00ffff; font-size: 1rem; }
+.ranking-item span:nth-child(3) { text-align: right; font-size: 1.3rem; font-weight: 900; color: #00ff9d; text-shadow: 0 0 15px #00ff9d; }
+
+/* Legenda */
+.shopping-legend {
+  text-align: center;
+  margin: 1rem 0 0;
+  padding: 12px;
+  background: rgba(17, 17, 35, 0.7);
+  border-radius: 16px;
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  font-size: 0.9rem;
+  color: #ccc;
+  backdrop-filter: blur(10px);
+}
+
+.shopping-legend strong { color: #00ff9d; font-weight: 800; }
+
+/* Responsywność – telefon (pionowo, wąsko) */
+@media (max-width: 768px) {
   .input-container {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-  
-  .input-container input {
-    flex: 1;
-    padding: 10px;
-    font-size: 16px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-  }
-  
-  .input-container button {
-    padding: 10px 20px;
-    font-size: 16px;
-    color: #fff;
-    background-color: #007bff;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  
-  .input-container button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-  
-  .ranking-list {
-    display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: 0.8rem;
   }
-  
-  .ranking-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    background-color: #f9f9f9;
+
+  .input-container input,
+  .input-container button {
+    max-width: none;
+    width: 100%;
   }
-  
-  .ranking-item span {
-    flex: 1;
-    text-align: center;
+
+  .shopping-buttons {
+    gap: 8px;
+    flex-wrap: nowrap;
+    justify-content: center;
+    max-width: 220px;
   }
-  
+
+  .shop-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .shop-btn .emoji {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .shopping-buttons {
+    max-width: 200px;
+  }
+
+  .shop-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shop-btn .emoji {
+    font-size: 1.3rem;
+  }
+}
+
+
+/* ──────────────────────────────────────────────────── */
+/*  FIX INPUT "Enter nickname" – wąski, niski, elegancki na mobile */
+/* ──────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .nickname-input,
+  input[placeholder*="nickname"],
+  input[placeholder*="Nickname"] {
+    /* KLUCZOWE: kompaktowe wymiary */
+    width: 220px !important;              /* szerokość ok. 55–60% ekranu */
+    max-width: 240px !important;
+    height: 42px !important;              /* stała niska wysokość */
+    padding: 0.6rem 1rem !important;      /* mniejszy padding wewnątrz */
+    font-size: 1rem !important;           /* czytelny, ale nie wielki */
+    line-height: 1.2 !important;
+    margin: 0.4rem auto !important;       /* centrowanie + mały margines */
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Kontener wokół inputu (form, div itp.) */
+  .nickname-form,
+  .input-wrapper,
+  .ranking-form,
+  .form-group {
+    width: 100% !important;
+    max-width: 280px !important;          /* ograniczenie całego bloku */
+    margin: 0 auto !important;
+    padding: 0.6rem 0 !important;
+    gap: 0.5rem !important;
+  }
+
+  /* Label / placeholder / opis nad inputem */
+  .nickname-label,
+  .input-label,
+  label[for*="nickname"] {
+    font-size: 0.95rem !important;
+    margin-bottom: 0.3rem !important;
+  }
+
+  /* Cała sekcja z nicknameiem – mniej miejsca w pionie */
+  .ranking-section,
+  .nickname-section,
+  .enter-nickname-container {
+    padding: 0.8rem !important;
+    margin: 0.6rem 0 !important;
+    gap: 0.6rem !important;
+  }
+}
+
+/* Dodatkowe globalne ograniczenie inputów tekstowych na mobile */
+@media (max-width: 768px) {
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"] {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
+
+
+/* ──────────────────────────────────────────────────── */
+/*  FINAL FIX MOBILE: NICKNAME INPUT + SHOPPING BUTTONS (chilli/krewetka) */
+/* ──────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  /* 1. INPUT "Enter nickname" – wąski, NISKI, nie kwadrat */
+  .input-container input,
+  input[placeholder*="nickname"],
+  input[placeholder*="Nickname"],
+  .nickname-input {
+    width: 220px !important;
+    max-width: 220px !important;
+    height: 40px !important;               /* jeszcze niższy – wygląda jak normalny input */
+    padding: 0.5rem 1rem !important;
+    font-size: 0.95rem !important;
+    margin: 0.4rem auto !important;
+    border-radius: 10px !important;
+    line-height: 1 !important;
+  }
+
+  .input-container {
+    gap: 0.6rem !important;
+    margin: 0.6rem 0 !important;
+  }
+
+  /* 2. Shopping buttons (chilli & krewetka) – mniejsze + padding boczny + bez ucinania */
+  .shopping-buttons {
+    padding: 0 12px !important;            /* bezpieczny padding po bokach */
+    max-width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;            /* jeśli jest ich dużo – zawijaj */
+    gap: 8px !important;
+  }
+
+  .shop-btn {
+    width: 42px !important;                /* mniejsze kółeczka */
+    height: 42px !important;
+    font-size: 1.3rem !important;          /* emoji nie za duże */
+    margin: 0.3rem !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .shop-btn .emoji {
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+  }
+
+  /* Zapobieganie ucinaniu z lewej/prawej */
+  .shopping-buttons,
+  .shop-btn {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+}

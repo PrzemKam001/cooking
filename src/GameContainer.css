@@ -1,0 +1,259 @@
+/* GameContainer.css – finalna wersja 2025, dopasowana do Lottery & mobile */
+
+.game-container {
+  width: 100%;
+  height: 100%;
+  padding: clamp(0.9rem, 3vw, 1.2rem) clamp(0.8rem, 3vw, 1rem) clamp(1.6rem, 4vw, 2rem);
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border-radius: 18px;
+  border: 1px solid rgba(138, 43, 226, 0.22);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-container::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle at 50% 50%, rgba(138, 43, 226, 0.11) 0%, transparent 70%);
+  animation: pulse 12s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.12); opacity: 0.65; }
+}
+
+/* Nagłówek – kompaktowy na mobile */
+.game-header {
+  font-size: clamp(1.4rem, 5vw, 1.75rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, #00ff9d, #00d0ff, #ff00ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0.3rem 0 1rem 0;
+  text-align: center;
+  letter-spacing: 1.8px;
+  text-shadow: 0 0 16px rgba(0, 255, 157, 0.45);
+}
+
+/* Info box – bardzo zwarty na telefonach */
+.games-info {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 1rem 0;
+  padding: clamp(10px, 2.5vw, 12px) clamp(12px, 3vw, 16px);
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(138, 43, 226, 0.32);
+  border-radius: 12px;
+  font-size: clamp(0.84rem, 3.1vw, 0.93rem);
+  line-height: 1.38;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.games-info p {
+  margin: 0.35em 0;
+}
+
+.highlight-win {
+  color: #00ff9d;
+  font-weight: 800;
+}
+
+.highlight-free {
+  color: #ffd700;
+  font-weight: 800;
+}
+
+.presale-line {
+  margin-top: 0.7rem;
+  font-weight: 700;
+  color: #ff79ff;
+}
+
+/* Ikony gier – zawsze w jednej linii, responsywne */
+.game-icons-wrapper {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: clamp(0.8rem, 4vw, 1.6rem);
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 460px;
+  padding: 0 0.4rem;
+}
+
+.icon {
+  position: relative;
+  width: clamp(84px, 24vw, 110px);
+  height: clamp(84px, 24vw, 110px);
+  background: rgba(138, 43, 226, 0.14);
+  border: 2px solid rgba(138, 43, 226, 0.38);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.32s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.icon:hover {
+  transform: translateY(-6px) scale(1.06);
+  border-color: #00ff9d;
+  box-shadow: 0 12px 32px rgba(0, 255, 157, 0.35);
+  background: rgba(0, 255, 157, 0.16);
+}
+
+.game01-icon-image,
+.ring-icon-image,
+.surfer-icon-image {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+.icon:hover img {
+  transform: scale(1.13);
+}
+
+/* Badge */
+.permanent-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  font-size: clamp(0.68rem, 2.3vw, 0.75rem);
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  border-radius: 36px;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.65);
+}
+
+.permanent-badge.win {
+  background: linear-gradient(135deg, #ff0066, #ff00ff);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.permanent-badge.free {
+  background: linear-gradient(135deg, #00ff9d, #00d0ff);
+  color: #000;
+  border: 2px solid #00ff9d;
+  box-shadow: 0 0 16px rgba(0, 255, 157, 0.65);
+}
+
+/* Nazwy gier */
+.game-name {
+  margin-top: 5px;
+  font-size: clamp(0.66rem, 2.4vw, 0.78rem);
+  font-weight: 700;
+  color: #d0f0ff;
+  text-align: center;
+  opacity: 0.92;
+}
+
+/* Cooker special */
+.surfer-special {
+  border: 2.5px solid #00ffff;
+  background: rgba(0, 255, 255, 0.11);
+}
+
+/* Animacje wyjścia */
+.slide-out-left   { animation: slideOutLeft 0.48s forwards; }
+.slide-out-center { animation: slideOutCenter 0.46s forwards; }
+.slide-out-right  { animation: slideOutRight 0.48s forwards; }
+
+@keyframes slideOutLeft   { to { transform: translateX(-110vw); opacity: 0; } }
+@keyframes slideOutCenter { to { transform: translateY(-85vh) scale(0.7); opacity: 0; } }
+@keyframes slideOutRight  { to { transform: translateX(110vw); opacity: 0; } }
+
+/* Back button */
+.game-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* BACK BUTTON – MODERN NEON PREMIUM 2025 – ELEGANCKI I RESPONSIVE */
+
+.custom-back-button {
+  all: unset;
+  position: absolute;
+  top: clamp(12px, 2.5vw, 16px);
+  left: clamp(12px, 2.5vw, 16px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(8px, 2vw, 12px) clamp(16px, 3.5vw, 22px);
+  font-size: clamp(0.92rem, 3vw, 1rem);
+  font-weight: 800;
+  color: #000000;
+  background: linear-gradient(135deg, #00ff9d, #00d0ff, #0099ff);
+  border-radius: 999px;
+  box-shadow: 
+    0 4px 15px rgba(0, 255, 157, 0.45),
+    0 0 25px rgba(0, 208, 255, 0.35);
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.custom-back-button::before {
+  content: "←";
+  font-size: 1.3em;
+  font-weight: bold;
+  color: #000;
+}
+
+/* Hover + Focus efekty – bardzo premium */
+.custom-back-button:hover,
+.custom-back-button:focus {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 
+    0 10px 35px rgba(0, 255, 157, 0.7),
+    0 0 50px rgba(0, 208, 255, 0.6);
+  background: linear-gradient(135deg, #00ff80, #00ff9d, #00e6b3);
+  outline: none;
+}
+
+/* Active – lekkie wciśnięcie */
+.custom-back-button:active {
+  transform: translateY(-1px) scale(0.98);
+  box-shadow: 0 4px 15px rgba(0, 255, 157, 0.4);
+}
+
+/* Na bardzo małych ekranach – kompaktowy */
+@media (max-width: 480px) {
+  .custom-back-button {
+    top: 10px;
+    left: 10px;
+    padding: 7px 14px;
+    font-size: 0.88rem;
+    gap: 6px;
+    border-radius: 999px;
+  }
+
+  .custom-back-button::before {
+    font-size: 1.2em;
+  }
+}

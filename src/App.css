@@ -1,202 +1,824 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
+/* ==================== GLOBAL LAYOUT ==================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Satoshi:wght@400;500;700;900&display=swap');
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 10px;
+  box-sizing: border-box;
+}
+
+.hero-section {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 90px 15px 130px;
+  box-sizing: border-box;
+}
+
+.hero-center {
+  width: 100%;
+  max-width: 1050px;
+}
+
+/* ==================== 3 KARTY ==================== */
+.featured-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+}
+
+.card-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 255px;
+}
+
+.card-title {
+  width: 100%;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,204,102,0.1));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid rgba(0,255,136,0.3);
+  border-bottom: none;
+  margin-bottom: -2px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0,255,136,0.15);
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.card-wrapper:hover .card-title {
+  background: linear-gradient(135deg, rgba(0,255,136,0.25), rgba(0,204,102,0.2));
+  transform: translateY(-2px);
+}
+
+/* ==================== KARTY (unifikacja) ==================== */
+.coin-card,
+.pump-card,
+.chart-card {
+  background: #0f0f0f;
+  border: 1px solid #222;
+  border-radius: 18px;
+  padding: 20px 18px;
+  color: #ddd;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.coin-card:hover,
+.pump-card:hover,
+.chart-card:hover {
+  border-color: #00ff9d;
+  transform: translateY(-6px);
+  box-shadow: 0 15px 30px rgba(0,255,157,0.2);
+}
+
+/* ==================== SKELETON (z App.jsx) ==================== */
+.card-skeleton {
+  min-height: 260px;
+  background: linear-gradient(90deg, #1e2937 25%, #334155 50%, #1e2937 75%);
+  background-size: 200% 100%;
+  animation: loading 1.8s infinite;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsywność */
+@media (max-width: 920px) {
+  .featured-container { grid-template-columns: 1fr; gap: 20px; }
+  .hero-section { padding: 60px 15px 90px; }
+}
+
+@media (max-width: 640px) {
+  .main { padding: 15px 8px; }
+  .featured-container { gap: 16px; }
+}
+
+/* === LIVE INVESTORS BAR - PASEK PRAWA GÓRA === */
+.investor-bar {
+  position: fixed;
+  top: 85px;           /* pod Twoim MobileNavBar / top-bar */
+  right: 20px;
+  background: linear-gradient(145deg, #1a1a2e, #0f1629);
+  border: 2px solid #ff0033;
+  border-radius: 50px;
+  padding: 8px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: 0 0 25px rgba(255, 0, 51, 0.6);
+  z-index: 9999;
+  max-width: 25vw;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.live-number {
+  color: #ff0033;
+  font-size: 1.55rem;
+  transition: all 0.4s ease;
+}
+
+.live-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.85;
+  letter-spacing: 1px;
+}
+
+/* Animacja flash przy nowym Chefie */
+.flash {
+  animation: flashRed 2.5s ease-out;
+  color: #ff3366 !important;
+}
+
+@keyframes flashRed {
+  0%   { transform: scale(1.4); color: #ff0000; }
+  20%  { transform: scale(0.9); }
+  40%  { transform: scale(1.3); }
+  60%  { transform: scale(0.95); }
+  80%  { transform: scale(1.15); }
+  100% { transform: scale(1); color: #ff0033; }
+}
+
+/* Na mobile pasek robi się mniejszy i idzie niżej */
+@media (max-width: 768px) {
+  .investor-bar {
+    top: auto;
+    bottom: 20px;
+    right: 15px;
+    left: 15px;
+    max-width: 92vw;
+    font-size: 1.15rem;
+    padding: 7px 18px;
+    justify-content: center;
+  }
+  .live-number { font-size: 1.35rem; }
+}
+
+.investors-wrapper {
+  position: relative;
+  overflow: visible;
+}
+
+/* ==================== GLOBAL TYPOGRAPHY ==================== */
+:root {
+  --font-body: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Satoshi', 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace; /* na mint address itp. opcjonalnie */
+}
+
+* {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .coin-title {
+  font-family: var(--font-heading);
+  letter-spacing: -0.4px; /* lekko ściska tytuły – modny efekt */
+}
+
+/* ==================== KARTY (unifikacja + nowe czcionki) ==================== */
+.coin-card,
+.pump-card,
+.chart-card {
+  background: rgba(15, 15, 15, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 136, 0.16);
+  border-radius: 22px;
+  padding: 18px 16px;
+  color: #e0e0e0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.coin-card:hover,
+.pump-card:hover,
+.chart-card:hover {
+  transform: translateY(-8px);
+  border-color: #00ff9d;
+  box-shadow: 0 24px 48px rgba(0, 255, 157, 0.22);
+}
+
+.coin-title {
+  margin: 0;
+  font-size: 1.38rem;          /* ≈22px */
+  font-weight: 700;
+  background: linear-gradient(90deg, #ffffff, #a5ffce, #00ff88);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.coin-phase {
+  margin: 4px 0 0;
+  font-size: 0.78rem;          /* ≈12.5px */
+  font-weight: 600;
+  color: #66ffaa;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.coin-rate {
+  font-size: 0.97rem;
+  margin: 12px 0 10px;
+  color: #d0d0d0;
+  font-weight: 500;
+}
+
+.highlight {
+  color: #66ffaa;
+  font-weight: 700;
+}
+
+.coin-input {
+  flex: 1;
+  padding: 10px 12px;
+  background: rgba(22, 22, 32, 0.92);
+  border: 1px solid rgba(100, 100, 120, 0.4);
+  border-radius: 14px;
+  color: white;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: border-color 0.25s;
+}
+
+.coin-input:focus {
+  outline: none;
+  border-color: #00ff88;
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.18);
+}
+
+.coin-buy-btn {
+  padding: 10px 18px;
+  background: linear-gradient(90deg, #00ff9d, #00d080);
+  color: #0a0a0a;
+  font-weight: 800;
+  font-size: 0.94rem;
+  letter-spacing: 0.3px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.coin-buy-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 255, 136, 0.4);
+}
+
+.coin-receive {
+  font-size: 0.84rem;
+  color: #88ffbb;
+  font-weight: 500;
+  margin: 6px 0 14px;
+}
+
+.progress-label {
+  font-size: 0.81rem;
+  color: #b0b0b0;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.progress-percent {
+  font-size: 0.81rem;
+  color: #88ffbb;
+  font-weight: 600;
+  margin-top: 5px;
+  text-align: right;
+}
+
+.more-info-btn {
+  width: 100%;
+  padding: 9px;
+  background: rgba(28, 28, 38, 0.9);
+  color: #c0c0c0;
+  border: 1px solid rgba(80, 80, 100, 0.5);
+  border-radius: 14px;
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.more-info-btn:hover {
+  background: rgba(40, 40, 50, 0.95);
+  color: white;
+  border-color: #00ff88;
+}
+
+.coin-details p {
+  margin: 8px 0;
+  font-size: 0.83rem;
+  color: #c8c8c8;
+  font-weight: 450;
+}
+
+.copy-btn {
+  color: #66ffaa;
+  font-size: 1.1rem;
+  transition: transform 0.2s;
+}
+
+.copy-btn:hover {
+  transform: scale(1.15);
+}
+
+/* card-title (na górze kart) – możesz zostawić lub zmienić na Satoshi */
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 0.94rem;          /* ≈15px */
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(0,255,160,0.22), rgba(0,200,120,0.14));
+  color: #f0fff5;
+  padding: 9px 14px;
+  border-radius: 16px 16px 0 0;
+  border: 1px solid rgba(0,255,136,0.28);
+  border-bottom: none;
+  margin-bottom: -1px;
+  box-shadow: 0 5px 15px rgba(0,255,136,0.12);
+}
+
+
+.card-title {
+  /* ... Twoje obecne style ... */
+  border-radius: 14px 14px 0 0;          /* zostaje */
+  margin-bottom: 0;                      /* usuń -2px lub -1px */
+  border-bottom: 1px solid rgba(0,255,136,0.12); /* cienka linia oddzielająca zamiast "cięcia" */
+  border: 1px solid rgba(0,255,136,0.3);
+  border-bottom: none;                   /* ← usuń to jeśli chcesz linię */
+}
+
+.card-wrapper {
+  /* ... */
+  border-radius: 20px;                   /* opcjonalnie zostaw lub usuń */
+  overflow: hidden;                      /* ważne – przycina zawartość */
+}
+
+.coin-card {
+  border-radius: 0 0 20px 20px;          /* ← kluczowa zmiana – górne rogi proste! */
+  border-top: none;                      /* usuń górny border jeśli był */
+  margin-top: 0;
+  padding-top: 20px;                     /* trochę więcej od góry, bo title jest na zewnątrz */
+  /* ewentualnie zmniejsz ogólny padding jeśli chcesz */
+}
+
+/* ==================== FOOTER ==================== */
+.footer {
+  background: rgba(15, 15, 25, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(0, 255, 136, 0.15);
+  padding: 40px 20px 60px;
+  margin-top: auto;                /* pcha footer na dół jeśli .app-container jest flex column */
+  color: #ccc;
+  font-size: 0.92rem;
   text-align: center;
 }
 
-.card {
-  padding: 2em;
+.footer a {
+  color: #66ffaa;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  margin: 0 12px;
+  letter-spacing: 0.3px;
 }
 
-.read-the-docs {
-  color: #888;
+.footer a:hover {
+  color: #00ff88;
+  text-shadow: 0 0 12px rgba(0, 255, 136, 0.5);
+  transform: translateY(-1px);
 }
 
-
-header {
-  height: 10vh; /* 10% wysokości widoku */
-  width: 90vw; /* 80% szerokości widoku */
-  margin: 0;
-  background-color: #333;
-  color: white;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-}
-
-/* Main Content */
-main {
-  height: 45vh; /* 55% wysokości widoku */
-  width: 80vw; /* 80% szerokości widoku */
-  margin: 0 auto;
-  padding: 0;
-  display: flex;
-}
-
-.left-column, .right-column {
-  flex: 1;
-  padding: 0px;
-  box-sizing: border-box;
-}
-
-.left-column {
-  background-color: #f0f0f0;
-}
-
-.right-column {
-  background-color: #ffffff;
-}
-
-
-/* Usunięcie marginesu między banerem a resztą aplikacji */
-.banner {
-  position: absolute;
-  top: 20vh; 
-  left: 0;
-  width: 15vw; /* Maksymalnie 20% szerokości ekranu */
-  height: 80vh; /* Maksymalnie 80% wysokości ekranu */
-  background-color: #f0f0f0;
+.footer-links {
   display: flex;
   justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  margin: 0; /* Brak marginesów */
-  padding: 0; /* Brak wewnętrznego odstępu */
-  box-sizing: border-box; /* Ustawienie, aby padding nie wpływał na rozmiar */
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 24px;
+  font-size: 1rem;
 }
 
-.banner img {
+.footer-copyright {
+  font-size: 0.85rem;
+  color: #888;
+  margin-top: 16px;
+  opacity: 0.9;
+}
+
+.footer small {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: #777;
+}
+
+/* Dodatkowy mały akcent (opcjonalny – data startu projektu) */
+.work-started {
+  margin-top: 28px;
+  font-size: 0.82rem;
+  color: #555;
+  font-style: italic;
+}
+
+/* Responsywność */
+@media (max-width: 640px) {
+  .footer {
+    padding: 32px 16px 48px;
+  }
+
+  .footer-links {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .footer a {
+    margin: 4px 0;
+  }
+}
+/* ==================== SOON OVERLAY ==================== */
+.soon-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 30, 0.82);          /* ciemny szary overlay */
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 20px;                         /* dopasowane do .coin-card / .pump-card */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;                        /* nie blokuje klikania jeśli kiedyś chcesz */
+  opacity: 0.95;
+  transition: opacity 0.4s ease;
+}
+
+.soon-label {
+  font-family: 'Satoshi', 'Manrope', sans-serif;  /* lub Twoja główna heading font */
+  font-size: 2.8rem;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #888, #aaa, #ccc, #aaa, #888);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 20px rgba(200,200,200,0.3);
+  animation: subtle-pulse 4s infinite ease-in-out;
+}
+
+.soon-subtext {
+  margin-top: 12px;
+  font-size: 1.1rem;
+  color: #777;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+@keyframes subtle-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.04); }
+}
+
+/* Lekko przyciemnij całą kartę pod spodem */
+.card-wrapper.soon-wrapper .pump-card,
+.card-wrapper.soon-wrapper .chart-card {
+  filter: grayscale(60%) brightness(0.7) contrast(0.9);
+  transition: filter 0.6s ease;
+}
+
+
+/* ==================== SOON OVERLAY ==================== */
+.soon-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 30, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;           /* ← kluczowe: kolumna zamiast domyślnego row */
+  align-items: center;              /* poziome wyśrodkowanie */
+  justify-content: center;          /* pionowe wyśrodkowanie */
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.95;
+  transition: opacity 0.4s ease;
+}
+
+.soon-label {
+  font-family: 'Satoshi', 'Manrope', sans-serif;
+  font-size: 3.2rem;                /* trochę większy dla lepszego efektu */
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #aaa, #ddd, #fff, #ddd, #aaa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 24px rgba(220,220,220,0.4);
+  margin: 0;
+  line-height: 1;
+  animation: subtle-pulse 5s infinite ease-in-out;
+}
+
+.soon-subtext {
+  margin-top: 16px;                 /* większy odstęp */
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #999;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+@keyframes subtle-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.05); }
+}
+
+/* Przyciemnienie i wygaszenie karty */
+.card-wrapper.soon-wrapper .pump-card,
+.card-wrapper.soon-wrapper .chart-card {
+  filter: grayscale(65%) brightness(0.68) contrast(0.85);
+  transition: filter 0.6s ease;
+}
+
+/* ==================== SOON OVERLAY – poprawiona wersja ==================== */
+.soon-ready {
+  position: relative;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 8px;
+  min-height: 340px;           /* minimalna wysokość, żeby overlay nie był za mały */
+  border-radius: 0 0 22px 22px;
+  overflow: hidden;
 }
 
-.content {
+.soon-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 18, 28, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
-  margin: 0; /* Brak marginesów */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.soon-content {
+  text-align: center;
+  padding: 20px;
+}
+
+.soon-label {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 8vw, 4.2rem);   /* responsywny rozmiar */
+  font-weight: 900;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #bbb, #eee, #fff, #eee, #bbb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(240,240,240,0.25);
+  margin: 0 0 0.4em 0;
+  line-height: 0.95;
+  animation: gentle-breathe 6s infinite ease-in-out;
+}
+
+.soon-subtext {
+  font-size: clamp(1rem, 4vw, 1.35rem);
+  color: #aaa;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  opacity: 0.9;
+}
+
+@keyframes gentle-breathe {
+  0%, 100% { opacity: 0.78; transform: scale(0.98); }
+  50%      { opacity: 1;    transform: scale(1.03); }
+}
+
+/* Wygaszanie zawartości pod spodem */
+.soon-wrapper .soon-ready > *:not(.soon-overlay) {
+  filter: grayscale(0.75) brightness(0.55) contrast(0.8);
+  transition: filter 0.8s ease;
+}
+
+/* ==================== 3 KARTY – MOBILE FIRST (czyste + 60%) ==================== */
+.featured-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 22px;
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
   padding: 0;
-  margin-left: 10vw; /* Ustaw miejsce na banner */
-  width: calc(80vw - 20px); /* Dopasowanie szerokości zawartości */
+  justify-content: center;
+  align-items: stretch;
+}
+
+/* Tablet (2 kolumny) */
+@media (max-width: 920px) and (min-width: 601px) {
+  .featured-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 26px;
+    padding: 0 16px;
+    max-width: 100%;
+  }
+}
+
+/* ==================== MOBILE – dokładnie 60% + idealne centrowanie ==================== */
+@media (max-width: 600px) {
+  .featured-container {
+    display: flex !important;           /* flex zamiast grid – stabilniejsze na iOS */
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 38px !important;
+    padding: 30px 16px 70px !important;
+    width: 100% !important;
+  }
+
+  .card-wrapper {
+    width: 60% !important;
+    max-width: 325px !important;        /* bezpieczny limit */
+    margin: 0 auto !important;
+    padding: 0;
+  }
+
+  /* Wszystkie karty i tytuły zawsze 100% wrappera */
+  .coin-card,
+  .pump-card,
+  .chart-card,
+  .card-title,
+  .soon-ready {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0;
+  }
+}
+
+/* Bardzo małe ekrany (iPhone SE, 320-375px) */
+@media (max-width: 380px) {
+  .card-wrapper {
+    width: 64% !important;   /* lekkie poszerzenie żeby nie było za wąsko */
+    max-width: 310px !important;
+  }
+}
+
+/* ==================== SOON OVERLAY – NAPRAWIONY (desktop + mobile bez obcinania) ==================== */
+.soon-ready {
+  position: relative;
+  width: 100%;
+  min-height: 355px;                    /* trochę więcej miejsca na overlay */
+  border-radius: 0 0 22px 22px;
+  overflow: hidden;
+}
+
+.soon-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 18, 28, 0.90);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  text-align: center;
+  padding: 20px;
   box-sizing: border-box;
 }
 
-
-
-main {
-  display: flex;
-  margin: 0; /* Usuń marginesy */
-  padding: 0; /* Usuń odstępy */
-  width: 100vw; /* Dopasowanie szerokości do okna */
-  height: calc(100vh - 10vh - 5vh); 
+.soon-content {
+  width: 100%;
+  max-width: 100%;
 }
 
-/* Footer */
-footer {
-  height: 5vh; /* 5% wysokości widoku */
-  width: 100vw; /* 100% szerokości widoku */
+.soon-label {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #bbb, #eee, #fff, #eee, #bbb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 0.92;
   margin: 0;
-  background-color: #222;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  white-space: nowrap;                  /* zapobiega łamaniu */
 }
 
-
-
-/* Game Section (previously Footer) */
-.game {
-  height: 35vh; /* 25% wysokości widoku */
-  width: 80vw; /* 80% szerokości widoku */
-  margin: 0 auto;
-  margin-left: 5vw; /* Wyrównanie do środka */
-  background-color: #333;
-  color: white;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
+/* === DESKTOP / LAPTOP (PC) – teraz idealnie mieści się w 255px === */
+@media (min-width: 601px) {
+  .soon-label {
+    font-size: 2.1rem !important;       /* zmniejszone z 3.2rem+ */
+    letter-spacing: 0.155em;
+  }
+  .soon-subtext {
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    margin-top: 12px;
+  }
 }
 
-/* New Footer Section */
-footer {
-  height: 5vh; /* 5% wysokości widoku */
-  width: 80vw; /* 80% szerokości widoku */
-  margin: 0 auto;
-  margin-left: 5vw; /* Wyrównanie do środka */
-  background-color: #222;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* === MOBILE (zachowujemy ładny rozmiar) === */
+@media (max-width: 600px) {
+  .soon-label {
+    font-size: clamp(2.4rem, 8.8vw, 3.35rem);
+    letter-spacing: 0.23em;
+  }
+  .soon-subtext {
+    font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+    letter-spacing: 0.12em;
+  }
 }
 
-
-.logo {
-  font-size: 24px;
+/* Dodatkowa ochrona przed obcinaniem na wszystkich ekranach */
+.soon-label,
+.soon-subtext {
+  max-width: 100%;
+  overflow: hidden;
 }
 
-.nav {
-  display: flex;
-  gap: 20px;
+/* ==================== VERSION INFO – DOLNA BELKA (ładna + responsywna) ==================== */
+.version-info {
+  text-align: center;
+  padding: 34px 20px 52px;
+  background: linear-gradient(to top, rgba(10, 10, 18, 0.92), rgba(15, 15, 25, 0.65));
+  border-top: 1px solid rgba(0, 255, 136, 0.11);
+  color: #6b7280;
+  font-size: 0.78rem;
+  letter-spacing: 0.35px;
 }
 
-.nav a {
-  color: white;
-  text-decoration: none;
+.version-info p {
+  margin: 6px 0;
 }
 
-/* Main Content Area Styling */
-.left-column h2,
-.right-column h2 {
-  margin-bottom: 10px;
+.version-info p:last-child {
+  margin-top: 13px;
 }
 
-/* Game Section Links */
-.game a {
-  color: white;
-  text-decoration: none;
+.made-by {
+  color: #66ffaa;
+  font-weight: 500;
+  transition: all 0.3s ease;
 }
 
-/* Footer Links */
-footer a {
-  color: white;
-  text-decoration: none;
+.made-by:hover {
+  color: #00ff9d;
+  text-shadow: 0 0 12px rgba(102, 255, 170, 0.45);
 }
 
-.info-section {
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: filter 0.3s ease-in-out;
-}
-
-/* Blur effect */
-.info-section.blur {
-  filter: blur(10px);
-  opacity: 0.5;
-  pointer-events: none; /* Nie umożliwia interakcji z elementami */
-}
-
-/* Show after clicking process */
-.info-section.show {
-  filter: none;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-
-.lottery-head {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.presale {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* ==================== MOBILE ==================== */
+@media (max-width: 640px) {
+  .version-info {
+    padding: 28px 16px 44px;
+    font-size: 0.74rem;
+  }
 }

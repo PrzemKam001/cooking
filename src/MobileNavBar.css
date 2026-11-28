@@ -1,0 +1,71 @@
+/* MobileNavBar.css – OSTATECZNA, DZIAŁAJĄCA WERSJA */
+
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  top: 112px;                    /* 68px header + 44px support = pod support-barem */
+  left: 0;
+  right: 0;
+  z-index: 10001;                /* WYŻSZY niż header (10000) – zawsze na wierzchu */
+  height: 60px;
+  background: rgba(20, 20, 40, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 255, 159, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Guziki – styl na <a> (bo NavLink to link) */
+.nav-item,
+.nav-item a {
+  flex: 1;
+  height: 44px;
+  max-width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 255, 159, 0.12);
+  border: 1px solid rgba(0, 255, 159, 0.3);
+  border-radius: 10px;
+
+  color: #e0ffe9 !important;     /* wymusza kolor, nie niebieski link */
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-decoration: none !important; /* usuwa underline */
+
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active,
+.nav-item a:hover,
+.nav-item.active a {
+  background: rgba(0, 255, 159, 0.35);
+  border-color: #00ff9f;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(0, 255, 159, 0.4);
+  transform: translateY(-1px);
+}
+
+/* MOBILE – włączamy i layout */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  /* Content POD mobile nav */
+  .main {
+    padding-top: 180px !important;   /* 112px top + 60px height + 8px luz */
+  }
+
+  .nav-item {
+    font-size: 0.78rem;
+  }
+}

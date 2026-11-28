@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PublicKey, Transaction, SystemProgram } from '@solana/web3.js';
 import './Game01.css';
 
+
 const symbols = ['🍒', '🍋', '🍉', '🍇', '⭐', '🔔', '🍓', '🥝'];
 const winProbability = 0.2;
 
@@ -55,61 +56,87 @@ export default function Game01({ connection, address }) {
     }
   };
 
-  const spin = () => {
-    if (spinning || !ticketBought) return;
-    setSpinning(true);
-    setTicketBought(false);
-    setWinMessage('');
-  
-    let frames = 0;
-    const interval = setInterval(() => {
-      setReels(generateNewReels()); // Animacja losowania
-      frames++;
-      if (frames > 20) {
-        clearInterval(interval);
-        const finalResult = [
-          calculateResult(),
-          calculateResult(),
-          calculateResult(),
-        ]; // Każdy bęben oblicza wynik
-        setReels(finalResult);
-        setSpinning(false);
-        checkWin(finalResult.map(row => row[0])); // Sprawdzenie wyniku dla 3 środkowych symboli
-      }
+const spin = () => {
+  if (spinning || !ticketBought) return;
+  setSpinning(true);
+  setTicketBought(false);
+  setWinMessage('');
+
+  const finalResults = [calculateResult(), calculateResult(), calculateResult()];
+
+  // Ustawiamy początkowo animację losowych symboli
+  let intervals = [];
+
+  reels.forEach((_, reelIndex) => {
+    intervals[reelIndex] = setInterval(() => {
+      setReels(prev => {
+        const newReels = [...prev];
+        newReels[reelIndex] = [
+          randomSymbol(),
+          randomSymbol(),
+          randomSymbol()
+        ];
+        return newReels;
+      });
     }, 100);
-  };
+  });
+
+  // Czasy zatrzymania każdego bębna (ms)
+  const stopTimes = [1500, 2200, 3000];
+
+  stopTimes.forEach((time, reelIndex) => {
+    setTimeout(() => {
+      clearInterval(intervals[reelIndex]); // zatrzymujemy "losowanie"
+      setReels(prev => {
+        const newReels = [...prev];
+        newReels[reelIndex] = finalResults[reelIndex];
+        return newReels;
+      });
+
+      // Jeśli ostatni bęben — sprawdzamy wygraną i dodajemy highlight
+      if (reelIndex === 2) {
+        setTimeout(() => {
+          setSpinning(false);
+          checkWin(finalResults.map(row => row[0]));
+        }, 300);
+      }
+    }, time);
+  });
+};
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:10000';
   
 
-   const rewardSol = async () => {
-    if (!address) {
-      alert("Please connect your wallet.");
-      return;
+ const rewardSol = async () => {
+  if (!address) {
+    alert("Please connect your wallet.");
+    return;
+  }
+
+  try {
+          const response = await fetch(`${API_URL}/api/payoutslot`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ winnerAddress: address }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server error: ${response.status}`);
     }
-  
-    try {
-      const response = await fetch('http://localhost:3001/api/lottery/payout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ winnerAddress: address }),
-      });
-  
-      if (!response.ok) {
-        throw new Error(`Server error: ${response.status}`);
-      }
-  
-      const text = await response.text(); // Odczytanie odpowiedzi jako tekst
-      const data = text ? JSON.parse(text) : {}; // Parsowanie odpowiedzi tylko jeśli jest zawartość
-  
-      if (data.success) {
-        alert(`Congratulations! You won 0.05 SOL! 🎉 TxID: ${data.txid}`);
-      } else {
-        alert('Payout failed. Please contact support.');
-      }
-    } catch (error) {
-      console.error('Payout error:', error);
-      alert('Error sending payout.');
+
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : {};
+
+    if (data.success) {
+      alert(`🎉 Congratulations! You won 0.05 SOL! TxID: ${data.txid}`);
+    } else {
+      alert('Payout failed. Please contact support.');
     }
-  };
+  } catch (error) {
+    console.error('Payout error:', error);
+    alert('Error sending payout.');
+  }
+};
     
   
     const checkWin = (finalResult) => {
@@ -129,7 +156,7 @@ export default function Game01({ connection, address }) {
   
     try {
       const senderPublicKey = new PublicKey(address);
-      const recipientPublicKey = new PublicKey('HFtPNBwf85W84TYJpBLED2LnbZiE1vHGZuYC8bQWfxJn');
+      const recipientPublicKey = new PublicKey('GvsBqGfzrbE4j4hkbUCppJPfMfejWwpJzkGD8UuQcRZr');
       const { blockhash } = await connection.getLatestBlockhash();
   
       const transferInstruction = SystemProgram.transfer({
@@ -190,34 +217,52 @@ export default function Game01({ connection, address }) {
       console.log('Transaction confirmed:', txid);
     };
 
-  return (
+ return (
     <div className="game01">
       <div className="reels-container">
         {reels.map((reel, reelIndex) => (
-          <div key={reelIndex} className="reel">
+          <div key={reelIndex} className={`reel ${spinning ? 'spinning' : ''}`}>
             {reel.map((symbolIndex, symbolPosition) => (
-              <div key={symbolPosition} className={`symbol ${symbolPosition === 1 ? 'highlighted' : ''}`}>
+              <div
+                key={symbolPosition}
+                className={`symbol ${symbolPosition === 1 ? 'highlighted' : ''}`}
+              >
                 {symbols[symbolIndex]}
               </div>
             ))}
           </div>
         ))}
       </div>
-      <div className="buttons-container">
-      <button className={`buy-ticket-button ${spinning || sending ? 'loading' : ''}`} onClick={buyTicket} disabled={spinning || sending}>
-          {spinning || sending ? 'Processing' : 'Buy Ticket'}
-        </button>
-       <button
-  className={`spin-button ${ticketBought ? 'active' : 'disabled'}`}
-  onClick={spin}
-  disabled={!ticketBought || spinning}
->
-  {spinning ? 'Spinning...' : 'Spin'}
-</button>
-      </div>
-      {transactionMessage && <div className="transaction-message">{transactionMessage}</div>}
 
-      {winMessage && <p className="win-message">{winMessage}</p>}
+      {winMessage && (
+        <div className="win-message">
+          {winMessage}
+        </div>
+      )}
+
+      {transactionMessage && (
+        <div className="transaction-message">
+          {transactionMessage}
+        </div>
+      )}
+
+      <div className="buttons-container">
+        <button
+          className={`buy-ticket-button ${spinning || sending ? 'loading' : ''}`}
+          onClick={buyTicket}
+          disabled={spinning || sending}
+        >
+          {spinning || sending ? 'Processing...' : 'Buy Ticket (0.02 SOL)'}
+        </button>
+
+        <button
+          className={`spin-button ${ticketBought && !spinning ? 'active' : 'disabled'}`}
+          onClick={spin}
+          disabled={!ticketBought || spinning}
+        >
+          {spinning ? 'Spinning...' : 'Spin'}
+        </button>
+      </div>
     </div>
   );
 }

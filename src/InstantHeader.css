@@ -1,0 +1,149 @@
+/* ==================== INSTANT HEADER – MOBILE FIRST 2026 ==================== */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  z-index: 10002;
+  background: rgba(15, 15, 30, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 255, 159, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  box-sizing: border-box;
+  gap: 10px;
+}
+
+/* Logo + brand */
+.logo-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-width: 0;                    /* zapobiega overflow */
+}
+
+.logo-image {
+  height: clamp(34px, 8.5vw, 44px);
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(0, 255, 159, 0.6));
+}
+
+.logo-brand:hover .logo-image {
+  transform: scale(1.06);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.cooking,
+.crypto {
+  font-size: clamp(1.05rem, 4.1vw, 1.35rem);
+  font-weight: 900;
+  letter-spacing: 0.45px;
+}
+
+.cooking {
+  background: linear-gradient(90deg, #00ff9f, #00ff80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.crypto {
+  background: linear-gradient(90deg, #00d0ff, #0099ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(0.95rem, 3.7vw, 1.25rem);
+  margin-top: -2px;
+}
+
+/* Nawigacja z wallet buttons */
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* AppKit buttons – kompaktowe */
+.header-nav appkit-button,
+.header-nav appkit-network-button {
+  font-size: clamp(0.73rem, 2.35vw, 0.83rem);
+  padding: 6px 11px;
+  min-width: 84px;
+  border-radius: 8px;
+  line-height: 1.1;
+  --background: rgba(0, 255, 159, 0.14);
+  --color: #f0fff5;
+  --border-radius: 8px;
+  --border: 1px solid rgba(0, 255, 159, 0.35);
+}
+
+/* ==================== SCREEN READER ONLY (tylko SEO + accessibility) ==================== */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ==================== MOBILE – ultra-dopasowane (bez ucinania) ==================== */
+
+@media (max-width: 420px) {
+  .header {
+    height: 62px;
+    padding: 0 9px;
+    gap: 8px;
+  }
+  .logo-image { height: 33px; }
+  .cooking { font-size: clamp(0.99rem, 4.3vw, 1.17rem); }
+  .crypto  { font-size: clamp(0.89rem, 3.9vw, 1.07rem); }
+
+  .header-nav appkit-button,
+  .header-nav appkit-network-button {
+    font-size: 0.71rem;
+    padding: 5px 9px;
+    min-width: 78px;
+  }
+}
+
+@media (max-width: 375px) {
+  .header { padding: 0 8px; gap: 6px; }
+  .logo-image { height: 31px; }
+  .cooking,
+  .crypto { font-size: 1.02rem; letter-spacing: 0.35px; }
+
+  .header-nav appkit-button,
+  .header-nav appkit-network-button {
+    min-width: 74px;
+    padding: 5px 8px;
+    font-size: 0.69rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .header { padding: 0 7px; gap: 5px; }
+  .logo-image { height: 30px; }
+
+  .header-nav appkit-button,
+  .header-nav appkit-network-button {
+    min-width: 70px;
+    padding: 4px 7px;
+    font-size: 0.67rem;
+  }
+}

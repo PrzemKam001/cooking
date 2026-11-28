@@ -1,275 +1,387 @@
 import dotenv from 'dotenv';
 dotenv.config();
-import express from 'express';
-import bodyParser from 'body-parser';
-import sqlite3 from 'sqlite3';
+
+const IS_RENDER = process.env.RENDER === 'true';
+import express from 'express';                // ← DODANE!
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
-import { Connection, PublicKey } from '@solana/web3.js';
+import sqlite3 from 'sqlite3';
+import { Connection, PublicKey } from '@solana/web3.js';  // Usunąłem Transaction i SystemProgram – nie są używane w server.js
+import projectsRouter from './routes/projects.js';
 import { addRandomTransaction, getTransactionCount } from './transactions.js';
-import { setupLotteryRoutes, addLotteryTransaction, getLotteryTransactionCount } from './lottransactions.js';
-import rewardsRouter from './rewards.js';
+import { addLotteryTransaction, getLotteryTransactionCount } from './lottransactions.js';
+import payoutRingRouter from './routes/payoutring.js';
+import payoutPresaleRouter from './routes/payoutpresale.js';
+import payoutRouter from './routes/payoutslot.js';
+import { getDecryptedKeypair } from './secureKey.js';
+import {
+  getAssociatedTokenAddress,
+  getAccount,
+  getMint,
+  TOKEN_2022_PROGRAM_ID,
+} from "@solana/spl-token";
 
+// ================== KONFIGURACJA ==================
 const app = express();
-const dbPath = path.resolve('./data/ranking.db');
-const backupPath = path.resolve('./data/ranking-backup.db');
-
 const PORT = process.env.PORT || 10000;
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+// Ścieżki
+const RANKING_DB_PATH = IS_RENDER 
+  ? '/data/ranking.db' 
+  : path.resolve('./ranking.db');
+const DATA_DIR = path.resolve('./data');
+const coinDataPath = path.resolve('./data/coindata.json');
 
+// ================== STAŁE ==================
+const MINT_ADDRESS = 'DWPLeuggJtGAJ4dGLXnH94653f1xGE1Nf9TVyyiR5U35';
+const MINIMUM_INSTANT = 0.1;
 
-// Middleware
-app.use(cors({
-  origin: ['https://cotd-one.vercel.app', 'http://localhost:5173'],
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true
-}));
-app.use(bodyParser.json());
-app.use('/api', rewardsRouter);
+// Utwórz folder data jeśli nie istnieje (kluczowe na Render)
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  console.log('📁 Utworzono folder ./data');
+}
 
-// Sprawdź, czy plik bazy danych istnieje
-if (!fs.existsSync(dbPath)) {
-  console.error('Baza danych nie istnieje! Sprawdź konfigurację.');
+// ================== KLUCZ PRYWATNY (odszyfrowany tylko raz) ==================
+let keypair;
+try {
+  keypair = getDecryptedKeypair();
+  console.log('💼 Sender Public Key:', keypair.publicKey.toBase58());
+} catch (err) {
+  console.error('❌ Błąd odszyfrowania klucza prywatnego:', err.message);
   process.exit(1);
 }
 
-// Tworzenie kopii zapasowej bazy danych
-if (fs.existsSync(dbPath)) {
-  fs.copyFileSync(dbPath, backupPath);
-  console.log('Kopia zapasowa bazy danych została utworzona.');
+// ================== BAZA RANKING – trwałe połączenie ==================
+const rankingDb = new sqlite3.Database(RANKING_DB_PATH, (err) => {
+  if (err) {
+    console.error('Błąd połączenia z ranking.db:', err);
+    process.exit(1);
+  } else {
+    console.log('✅ Połączono z ranking.db');
+  }
+});
+
+const investorsDb = new sqlite3.Database(RANKING_DB_PATH, (err) => {  // używamy tej samej bazy co ranking
+  if (err) console.error('Błąd investors:', err);
+});
+
+investorsDb.run(`
+  CREATE TABLE IF NOT EXISTS investors (
+    walletAddress TEXT PRIMARY KEY,
+    joinedAt DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`, () => console.log('✅ Tabela investors gotowa'));
+
+// Backup przy starcie
+const backupPath = path.resolve('./ranking-backup.db');
+if (fs.existsSync(RANKING_DB_PATH)) {
+  fs.copyFileSync(RANKING_DB_PATH, backupPath);
+  console.log('📀 Kopia zapasowa ranking.db utworzona');
 }
 
-// Inicjalizacja bazy danych
-const db = new sqlite3.Database(dbPath, (err) => {
-  if (err) {
-    console.error('Błąd połączenia z bazą danych:', err);
-  } else {
-    console.log(`Połączono z bazą danych SQLite: ${dbPath}`);
-  }
-});
-
-// Dodaj kolumny, jeśli jeszcze nie istnieją
-const addColumnIfNotExists = (columnName, columnType) => {
-  db.run(
-    `ALTER TABLE ranking ADD COLUMN ${columnName} ${columnType}`,
-    [],
-    (err) => {
-      if (err && !err.message.includes('duplicate column name')) {
-        console.error(`Błąd podczas dodawania kolumny ${columnName}:`, err);
-      } else {
-        console.log(`Kolumna ${columnName} już istnieje lub została dodana.`);
-      }
+// Dodaj brakujące kolumny (bezpieczne ALTER)
+['username TEXT', 'shopping INTEGER DEFAULT 0', 'score FLOAT DEFAULT 0'].forEach(col => {
+  rankingDb.run(`ALTER TABLE ranking ADD COLUMN ${col}`, (err) => {
+    if (err && !err.message.includes('duplicate column name')) {
+      console.error(`Błąd dodawania kolumny ${col}:`, err);
     }
-  );
-};
-
-addColumnIfNotExists('username', 'TEXT');
-addColumnIfNotExists('shopping', 'INTEGER DEFAULT 0');
-addColumnIfNotExists('score', 'FLOAT DEFAULT 0');
-
-// Obliczanie wyniku
-const calculateScore = (balance, shopping) => {
-  const coefBalance = 1.0;
-  const coefShopping = 2.2;
-  return balance * coefBalance + shopping * coefShopping;
-};
-
-// Endpointy
-
-app.get('/check-coindata', (req, res) => {
-  const filePath = path.resolve('./data/coindata.json');
-  console.log('Checking file at:', filePath); // Log the path
-  if (fs.existsSync(filePath)) {
-    fs.readFile(filePath, 'utf8', (err, data) => {
-      if (err) {
-        console.error('Błąd odczytu pliku:', err.message);
-        return res.status(500).json({ success: false, error: 'Nie można odczytać pliku', details: err.message });
-      }
-      res.json({ success: true, exists: true, content: data });
-    });
-  } else {
-    console.log('File does not exist:', filePath); // Log missing file
-    res.status(404).json({ success: false, exists: false, error: 'Plik coindata.json nie istnieje', path: filePath });
-  }
-});
-
-app.get('/debug-files', (req, res) => {
-  fs.readdir(path.resolve('./data'), (err, files) => {
-    if (err) return res.status(500).json({ error: 'Cannot read directory' });
-    res.json({ files });
   });
 });
 
 
+
+// ================== MIDDLEWARE ==================
+app.use(cors({
+  origin: [
+    'https://cookingcrypto.org',
+    'https://www.cookingcrypto.org',
+    'http://localhost:5173',
+    'https://cotd-one.vercel.app'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 200
+}));
+
+app.use(express.json());
+
+// ====================== INVESTORS API (SQLite) ======================
+
+app.get('/api/investors/count', (req, res) => {
+  investorsDb.get('SELECT COUNT(*) as total FROM investors', (err, row) => {
+    if (err) {
+      console.error(err);
+      return res.json({ total: 0 });
+    }
+    res.json({ total: row.total });
+  });
+});
+
+app.post('/api/investors/register', (req, res) => {
+  const { walletAddress } = req.body;
+
+  if (!walletAddress || walletAddress.length < 32) {
+    return res.status(400).json({ error: 'Niepoprawny adres' });
+  }
+
+  investorsDb.run(
+    'INSERT OR IGNORE INTO investors (walletAddress) VALUES (?)',
+    [walletAddress.toLowerCase()],
+    function (err) {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Błąd bazy' });
+      }
+      const wasNew = this.changes > 0;
+      res.json({ success: true, wasNew });
+    }
+  );
+});
+
+app.use('/api/payoutpresale', payoutPresaleRouter);
+app.use('/api/payoutslot', payoutRouter);
+app.use('/api/payoutring', payoutRingRouter);
+
+app.use('/api/projects', projectsRouter);
+
+
+// ================== FUNKCJE POMOCNICZE ==================
+const calculateScore = (balance, shopping = 0) => balance + shopping; 
+
+const isValidSolanaAddress = (addr) => {
+  try {
+    new PublicKey(addr);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// ================== ENDPOINTY RANKING ==================
+
+
+// POST /ranking – dołączenie
+app.post('/ranking', async (req, res) => {
+  const { address, username } = req.body;
+  if (!address || !username || !isValidSolanaAddress(address)) return res.status(400).json({ error: 'Bad data' });
+
+  const trimmed = username.trim();
+  if (trimmed.length === 0) return res.status(400).json({ error: 'Empty nickname' });
+
+  try {
+    const connection = new Connection(process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com');
+    const mint = new PublicKey(MINT_ADDRESS);
+    const userPk = new PublicKey(address);
+
+    const ata = await getAssociatedTokenAddress(
+      mint,
+      userPk,
+      true,
+      TOKEN_2022_PROGRAM_ID
+    );
+
+    let balance = 0;
+    try {
+      const acc = await getAccount(connection, ata, 'confirmed', TOKEN_2022_PROGRAM_ID);
+      const mintInfo = await getMint(connection, mint, 'confirmed', TOKEN_2022_PROGRAM_ID);
+      balance = Number(acc.amount) / Math.pow(10, mintInfo.decimals);
+    } catch {}
+
+    if (balance < MINIMUM_INSTANT) {
+      return res.status(400).json({ error: `Min 0.1 $INSTANT required. Current: ${balance.toFixed(4)}` });
+    }
+
+    rankingDb.run(
+      `INSERT INTO ranking (address, username) VALUES (?, ?)
+       ON CONFLICT(address) DO UPDATE SET username = excluded.username`,
+      [address, trimmed],
+      (err) => {
+        if (err) return res.status(500).json({ error: 'DB error' });
+        res.json({ success: true });
+      }
+    );
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Blockchain error' });
+  }
+});
+
+// GET /ranking
+app.get('/ranking', (req, res) => {
+  rankingDb.all(
+    `SELECT address, username, shopping FROM ranking ORDER BY shopping DESC LIMIT 100`,
+    (err, rows) => {
+      if (err) return res.status(500).json({ error: 'DB error' });
+      res.json(rows);
+    }
+  );
+});
+
+// POST /shopping
+app.post('/shopping', async (req, res) => {
+  const { address, points } = req.body;
+  if (!address || !points || !isValidSolanaAddress(address)) {
+    return res.status(400).json({ error: 'Bad data' });
+  }
+
+  try {
+    const connection = new Connection(process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com');
+    const mint = new PublicKey(MINT_ADDRESS);
+    const userPk = new PublicKey(address);
+
+    const ata = await getAssociatedTokenAddress(mint, userPk, true, TOKEN_2022_PROGRAM_ID);
+    let balance = 0;
+    try {
+      const acc = await getAccount(connection, ata, 'confirmed', TOKEN_2022_PROGRAM_ID);
+      const mintInfo = await getMint(connection, mint, 'confirmed', TOKEN_2022_PROGRAM_ID);
+      balance = Number(acc.amount) / Math.pow(10, mintInfo.decimals);
+    } catch {}
+
+    if (balance < MINIMUM_INSTANT) {
+      return res.status(400).json({ error: 'Min 0.1 $INSTANT required to buy gifts' });
+    }
+
+    rankingDb.run(
+      `UPDATE ranking SET shopping = shopping + ? WHERE address = ?`,
+      [points, address],
+      function (err) {
+        if (err || this.changes === 0) {
+          return res.status(404).json({ error: 'User not in ranking' });
+        }
+        res.json({ success: true });
+      }
+    );
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Blockchain error' });
+  }
+});
+
+
+
+
+
+// ================== POZOSTAŁE ENDPOINTY ==================
 app.post('/addTransaction', addRandomTransaction);
 app.get('/transactionCount', getTransactionCount);
+
 app.post('/api/lottery/add', addLotteryTransaction);
 app.get('/api/lottery/count', getLotteryTransactionCount);
 
-app.get('/ranking', (req, res) => {
-  db.all('SELECT address, balance, username, shopping, score FROM ranking ORDER BY score DESC', [], (err, rows) => {
-    if (err) {
-      console.error('Błąd pobierania danych:', err);
-      res.status(500).json({ error: 'Błąd serwera' });
-    } else {
-      res.json(rows);
-    }
-  });
-});
-
-app.post('/ranking', (req, res) => {
-  const { address, balance, username, shopping = 0 } = req.body;
-  if (!address || balance === undefined || !username) {
-    return res.status(400).json({ error: 'Nieprawidłowe dane wejściowe' });
-  }
-  const score = calculateScore(balance, shopping);
-  db.run(
-    `INSERT INTO ranking (address, balance, username, shopping, score)
-     VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(address) DO UPDATE SET balance = excluded.balance, username = excluded.username, shopping = excluded.shopping, score = excluded.score`,
-    [address, balance, username, shopping, score],
-    (err) => {
-      if (err) {
-        console.error('Błąd zapisu do bazy danych:', err);
-        res.status(500).json({ error: 'Błąd serwera' });
-      } else {
-        res.json({ success: true });
-      }
-    }
-  );
-});
-
-app.post('/refresh-balances', async (req, res) => {
-  const connection = new Connection(process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com');
-  try {
-    db.all('SELECT id, address, shopping FROM ranking', [], async (err, rows) => {
-      if (err) {
-        console.error('Błąd pobierania danych:', err);
-        return res.status(500).json({ error: 'Błąd serwera' });
-      }
-      const updatedBalances = [];
-      for (const row of rows) {
-        try {
-          const publicKey = new PublicKey(row.address);
-          const balanceLamports = await connection.getBalance(publicKey);
-          const balanceSOL = balanceLamports / 1_000_000_000;
-          const score = calculateScore(balanceSOL, row.shopping);
-          db.run(
-            `UPDATE ranking SET balance = ?, score = ? WHERE id = ?`,
-            [balanceSOL, score, row.id],
-            (updateErr) => {
-              if (updateErr) {
-                console.error('Błąd aktualizacji salda:', updateErr);
-              }
-            }
-          );
-          updatedBalances.push({ address: row.address, balance: balanceSOL, score });
-        } catch (fetchErr) {
-          console.error(`Błąd pobierania salda dla adresu ${row.address}:`, fetchErr);
-        }
-      }
-      res.json({ success: true, updated: updatedBalances });
-    });
-  } catch (error) {
-    console.error('Błąd podczas odświeżania sald:', error);
-    res.status(500).json({ error: 'Błąd serwera' });
-  }
-});
-
-app.post('/shopping', (req, res) => {
-  const { address, points } = req.body;
-  if (!address || points === undefined) {
-    return res.status(400).json({ error: 'Nieprawidłowe dane wejściowe' });
-  }
-  db.get('SELECT balance, shopping FROM ranking WHERE address = ?', [address], (err, row) => {
-    if (err || !row) {
-      console.error('Błąd podczas pobierania danych użytkownika:', err);
-      return res.status(500).json({ error: 'Użytkownik nie istnieje' });
-    }
-    const newShopping = row.shopping + points;
-    const score = calculateScore(row.balance, newShopping);
-    db.run(
-      `UPDATE ranking SET shopping = ?, score = ? WHERE address = ?`,
-      [newShopping, score, address],
-      (updateErr) => {
-        if (updateErr) {
-          console.error('Błąd podczas aktualizacji shopping:', updateErr);
-          res.status(500).json({ error: 'Błąd serwera' });
-        } else {
-          res.json({ success: true, score });
-        }
-      }
-    );
-  });
-});
-
+// Coin of the Day
 app.get('/coinOfDay', (req, res) => {
-  const filePath = path.resolve('./data/coindata.json');
-  fs.readFile(filePath, 'utf8', (err, data) => {
-    if (err) {
-      console.error('Błąd odczytu pliku JSON:', err);
-      return res.status(500).json({ error: 'Nie można odczytać danych monety dnia' });
-    }
+  fs.readFile(coinDataPath, 'utf8', (err, data) => {
+    if (err) return res.status(500).json({ error: 'Błąd odczytu coindata.json' });
     try {
-      const coinOfTheDay = JSON.parse(data);
-      res.json(coinOfTheDay);
-    } catch (parseErr) {
-      console.error('Błąd parsowania JSON:', parseErr);
-      res.status(500).json({ error: 'Nieprawidłowy format danych w pliku JSON' });
+      res.json(JSON.parse(data));
+    } catch {
+      res.status(500).json({ error: 'Błąd parsowania JSON' });
     }
   });
 });
 
 app.post('/update-coin-visibility', (req, res) => {
-  const filePath = path.resolve('./data/coindata.json');
-  fs.readFile(filePath, 'utf8', (err, data) => {
-    if (err) {
-      console.error('Błąd odczytu pliku:', err);
-      return res.status(500).json({ error: 'Nie można odczytać pliku coindata.json' });
-    }
+  fs.readFile(coinDataPath, 'utf8', (err, data) => {
+    if (err) return res.status(500).json({ error: 'Nie można odczytać pliku' });
     try {
-      let coinData = JSON.parse(data);
+      const coinData = JSON.parse(data);
       coinData.isHidden = false;
-      fs.writeFile(filePath, JSON.stringify(coinData, null, 2), (writeErr) => {
-        if (writeErr) {
-          console.error('Błąd zapisu pliku JSON:', writeErr.message);
-          return res.status(500).json({ error: `Nie można zapisać danych: ${writeErr.message}` });
-        }
-        res.status(200).json({ message: 'Moneta została odblokowana!' });
+      fs.writeFile(coinDataPath, JSON.stringify(coinData, null, 2), (writeErr) => {
+        if (writeErr) return res.status(500).json({ error: 'Błąd zapisu' });
+        res.json({ message: 'Moneta została odblokowana!' });
       });
-    } catch (parseErr) {
-      console.error('Błąd parsowania JSON:', parseErr);
-      res.status(500).json({ error: 'Nieprawidłowy format danych w pliku JSON' });
+    } catch (e) {
+      res.status(500).json({ error: 'Błąd parsowania JSON' });
     }
   });
 });
 
 app.post('/reset-coin-of-day', (req, res) => {
-  const filePath = path.resolve('./data/coindata.json');
-  fs.readFile(filePath, 'utf8', (err, data) => {
-    if (err) {
-      console.error('Błąd odczytu pliku JSON:', err);
-      return res.status(500).json({ error: 'Nie można odczytać danych monety dnia' });
-    }
+  fs.readFile(coinDataPath, 'utf8', (err, data) => {
+    if (err) return res.status(500).json({ error: 'Nie można odczytać pliku' });
     try {
       const coinData = JSON.parse(data);
       coinData.isHidden = true;
-      fs.writeFile(filePath, JSON.stringify(coinData, null, 2), (writeErr) => {
-        if (writeErr) {
-          console.error('Błąd zapisu pliku JSON:', writeErr);
-          return res.status(500).json({ error: 'Nie można zapisać danych monety dnia' });
-        }
+      fs.writeFile(coinDataPath, JSON.stringify(coinData, null, 2), (writeErr) => {
+        if (writeErr) return res.status(500).json({ error: 'Błąd zapisu' });
         res.json({ message: 'Moneta dnia została zresetowana i ukryta' });
       });
-    } catch (parseErr) {
-      console.error('Błąd parsowania JSON:', parseErr);
-      res.status(500).json({ error: 'Nieprawidłowy format danych w pliku JSON' });
+    } catch (e) {
+      res.status(500).json({ error: 'Błąd parsowania JSON' });
     }
   });
 });
 
+// Baza odblokowanych użytkowników Coin of the Day – trwała na Render (/data)
+const UNLOCKED_DB_PATH = IS_RENDER ? '/data/unlocked_coin.db' : path.resolve('./data/unlocked_coin.db');
 
+console.log('📍 Unlocked Coin DB path:', UNLOCKED_DB_PATH);
+
+if (!fs.existsSync(path.dirname(UNLOCKED_DB_PATH))) {
+  fs.mkdirSync(path.dirname(UNLOCKED_DB_PATH), { recursive: true });
+}
+
+const unlockedDb = new sqlite3.Database(UNLOCKED_DB_PATH, (err) => {
+  if (err) {
+    console.error('Błąd unlocked_coin.db:', err);
+  } else {
+    console.log('✅ Połączono z unlocked_coin.db');
+  }
+});
+
+unlockedDb.run(`
+  CREATE TABLE IF NOT EXISTS unlocked_users (
+    address TEXT PRIMARY KEY,
+    unlocked_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`, (err) => {
+  if (err) {
+    console.error('Błąd tworzenia tabeli unlocked_users:', err);
+  } else {
+    console.log('✅ Tabela unlocked_users gotowa');
+  }
+});
+
+// Sprawdza czy dany address już odblokował Coin of the Day
+app.get('/api/is-coin-unlocked', (req, res) => {
+  const { address } = req.query;
+  if (!address || !isValidSolanaAddress(address)) {
+    return res.status(400).json({ unlocked: false });
+  }
+
+  unlockedDb.get('SELECT address FROM unlocked_users WHERE address = ?', [address], (err, row) => {
+    if (err) return res.status(500).json({ unlocked: false });
+    res.json({ unlocked: !!row });
+  });
+});
+
+// Odblokowuje po płatności (wywoływane po sukcesie tx)
+app.post('/api/unlock-coin', (req, res) => {
+  const { address } = req.body;
+  if (!address || !isValidSolanaAddress(address)) {
+    return res.status(400).json({ success: false });
+  }
+
+  unlockedDb.run(
+    'INSERT OR IGNORE INTO unlocked_users (address) VALUES (?)',
+    [address],
+    function (err) {
+      if (err) {
+        console.error('Błąd odblokowania:', err);
+        return res.status(500).json({ success: false });
+      }
+      console.log(`Coin of the Day odblokowany dla: ${address}`);
+      res.json({ success: true });
+    }
+  );
+});
+
+export { keypair, rankingDb };
+
+// ================== START SERWERA ==================
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});

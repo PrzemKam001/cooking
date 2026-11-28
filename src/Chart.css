@@ -1,0 +1,127 @@
+/* ============================================= */
+/* CHART – IDENTYCZNY ROZMIAR JAK COINS I PUMP   */
+/* max 255px, bardzo kompaktowy, zgrabny klocek   */
+/* ============================================= */
+
+.chart-card {
+  width: 100%;
+  min-width: 245px;
+  max-width: 255px;
+  background: rgba(15, 15, 15, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 255, 136, 0.18);
+  border-radius: 20px;
+  padding: 15px 12px;
+  color: #ddd;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
+  transition: all 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;                    /* ważne – wymusza równą szerokość w grid */
+}
+
+.chart-card:hover {
+  transform: translateY(-6px);
+  border-color: #00ff88;
+  box-shadow: 0 25px 50px rgba(0, 255, 136, 0.3);
+}
+
+/* HEADER */
+.chart-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 11px;
+}
+
+.chart-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid #00ff88;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #fff, #00ff88);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.chart-name {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #aaa;
+}
+
+/* CENA */
+.chart-price {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 5px 0 6px;
+  color: #fff;
+}
+
+.chart-change {
+  font-size: 13.5px;
+  margin-left: 6px;
+  font-weight: 700;
+}
+
+.positive { color: #00ff88; }
+.negative { color: #ff3b5c; }
+
+/* MINI WYKRES */
+.chart-graph {
+  height: 52px;
+  margin: 10px 0 13px;
+  background: rgba(0, 255, 136, 0.04);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* STATYSTYKI */
+.chart-stats {
+  font-size: 12.5px;
+  color: #bbb;
+  margin-bottom: 13px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+
+/* PRZYCISK */
+.chart-trade-btn {
+  width: 100%;
+  padding: 9px 14px;
+  background: linear-gradient(90deg, #00ff88, #00cc66);
+  color: #000;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  border-radius: 13px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: auto;
+}
+
+.chart-trade-btn:hover {
+  transform: scale(1.06);
+}
+
+/* Loading */
+.loading-text, .error-text {
+  text-align: center;
+  color: #777;
+  padding: 45px 10px;
+  font-size: 13px;
+}

@@ -1,0 +1,501 @@
+
+
+/* ==================== COIN CARD – MOBILE FIRST (60% wrapper) ==================== */
+.coin-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  background: rgba(15, 15, 15, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 255, 136, 0.18);
+  border-radius: 18px;
+  padding: 18px 16px;                    /* więcej powietrza przy 60% */
+  color: #ddd;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Hover tylko na desktopie (oszczędza baterię na mobile) */
+@media (hover: hover) and (pointer: fine) {
+  .coin-card:hover {
+    transform: translateY(-6px);
+    border-color: #00ff88;
+    box-shadow: 0 25px 50px rgba(0, 255, 136, 0.3);
+  }
+}
+
+/* Header */
+.coin-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.coin-logo {
+  width: clamp(38px, 10vw, 48px);
+  height: clamp(38px, 10vw, 48px);
+  border-radius: 50%;
+  border: 2.5px solid #00ff88;
+  flex-shrink: 0;
+}
+
+.coin-title {
+  margin: 0;
+  font-size: clamp(16.5px, 5vw, 19px);
+  font-weight: 700;
+background: linear-gradient(90deg, #ffffff, #00ff88, #00ffcc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.coin-phase {
+  margin: 2px 0 0;
+  font-size: clamp(10px, 3vw, 11px);
+  color: #00ff88;
+  font-weight: 600;
+}
+
+/* Rate */
+.coin-rate {
+  font-size: clamp(13.5px, 4vw, 15.5px);
+  margin-bottom: 10px;
+  color: #ccc;
+}
+
+.highlight {
+  color: #00ff88;
+  font-weight: 700;
+  text-shadow: 0 0 8px #00ff88;
+}
+
+/* Buy section – NA MOBILE PIONOWO (idealnie pod 70% szerokości) */
+.coin-buy-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.coin-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(26, 26, 26, 0.9);
+  border: 1px solid #444;
+  border-radius: 14px;
+  color: #fff;
+  font-size: clamp(14.5px, 4.3vw, 16px);
+}
+
+.coin-buy-btn {
+  padding: 14px 20px;
+  min-height: 48px;
+  background: linear-gradient(90deg, #00ff88, #00cc66);
+  color: #000;
+  font-weight: 700;
+  font-size: clamp(14.5px, 4.3vw, 16px);
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.coin-buy-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 4px 12px rgba(0, 255, 136, 0.5);
+}
+
+.coin-receive {
+  font-size: clamp(12px, 3.6vw, 13px);
+  color: #0f8;
+  margin: 4px 0 12px;
+  text-align: center;
+}
+
+/* Progress */
+.progress-section {
+  margin: 14px 0 16px;
+}
+
+.progress-label {
+  font-size: clamp(11px, 3.2vw, 12.5px);
+  color: #aaa;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  color: #00ff88; font-weight: 700;
+
+
+}
+
+.coin-progress-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.coin-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00d4ff, #7c3aed, #ff00aa);
+box-shadow: 0 0 20px #7c3aed;
+  transition: width 0.7s ease;
+  
+}
+
+.progress-percent {
+  font-size: clamp(11px, 3.2vw, 12px);
+  color: #0f8;
+  margin-top: 4px;
+  text-align: right;
+}
+
+/* More info */
+.more-info-btn {
+  width: 100%;
+  padding: 12px;
+  background: rgba(31, 31, 31, 0.9);
+  color: #ccc;
+  border: 1px solid #444;
+  border-radius: 12px;
+  font-size: clamp(12px, 3.5vw, 13px);
+  margin-bottom: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.more-info-btn:active {
+  background: #333;
+}
+
+/* Expanded details */
+.expanded-content {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.coin-details p {
+  margin: 8px 0;
+  font-size: clamp(12px, 3.5vw, 12.8px);
+  color: #bbb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.copy-btn {
+  color: #00ff88;
+  font-size: clamp(14px, 4vw, 16px);
+  padding: 4px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Messages */
+.coin-message,
+.coin-tx-link {
+  margin-top: 12px;
+  font-size: clamp(12px, 3.6vw, 13.5px);
+  word-break: break-word;
+}
+
+/* ============================================= */
+/* TABLET + DESKTOP (od 601px) – wracamy do starego wyglądu */
+/* ============================================= */
+
+@media (min-width: 601px) {
+  .coin-card {
+    max-width: 255px !important;
+    border-radius: 20px;
+    padding: 15px 12px;
+  }
+
+  .coin-header {
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .coin-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .coin-title {
+    font-size: 19px;
+    
+
+
+  }
+
+  .coin-phase {
+    font-size: 11px;
+  }
+
+  .coin-rate {
+    font-size: 15.5px;
+  }
+
+  /* Buy group – poziomo */
+  .coin-buy-group {
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .coin-input {
+    max-width: 105px;
+    padding: 9px 10px;
+  }
+
+  .coin-buy-btn {
+    padding: 9px 14px;
+    min-height: auto;
+    min-width: 70px;
+  }
+
+  .coin-receive {
+    text-align: left;
+  }
+
+  .progress-section {
+    margin: 12px 0 14px;
+  }
+
+  .more-info-btn {
+    padding: 8px;
+    min-height: auto;
+    font-size: 12.5px;
+  }
+}
+
+/* Bardzo małe ekrany (iPhone SE itp.) – lekkie dopieszczenie */
+@media (max-width: 380px) {
+  .coin-card {
+    padding: 13px 10px;
+  }
+
+  .coin-buy-btn {
+    padding: 13px 18px;
+  }
+}
+
+/* ==================== COIN CARD – MOBILE FIRST ==================== */
+.coin-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  background: rgba(15, 15, 15, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 255, 136, 0.18);
+  border-radius: 18px;
+  padding: 24px 20px;                    /* Zwiększony padding: 24px góra/dół, 20px lewo/prawo – główny fix */
+  color: #ddd;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;                /* ważne – padding nie zwiększa szerokości */
+}
+
+/* Hover tylko na desktopie */
+@media (hover: hover) and (pointer: fine) {
+  .coin-card:hover {
+    transform: translateY(-6px);
+    border-color: #00ff88;
+    box-shadow: 0 25px 50px rgba(0, 255, 136, 0.3);
+  }
+}
+
+/* Header – dodajemy trochę marginesu od góry */
+.coin-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;                   /* więcej przestrzeni pod headerem */
+}
+
+/* Rate – odstęp od góry */
+.coin-rate {
+  font-size: clamp(13.5px, 4vw, 15.5px);
+  margin: 0 0 16px 0;                    /* równy odstęp od góry i dołu */
+  color: #ccc;
+}
+
+/* Buy group – więcej przestrzeni wokół */
+.coin-buy-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px 0;                    /* odstęp od góry i dołu grupy */
+}
+
+/* Progress section – więcej powietrza */
+.progress-section {
+  margin: 16px 0 20px 0;                 /* równiejsze odstępy */
+}
+
+/* More info button – centrowany z marginesem */
+.more-info-btn {
+  width: 100%;
+  padding: 14px;
+  background: rgba(31, 31, 31, 0.9);
+  color: #ccc;
+  border: 1px solid #444;
+  border-radius: 14px;
+  font-size: clamp(13px, 3.8vw, 14px);
+  margin: 12px 0 16px 0;
+  cursor: pointer;
+}
+
+/* Expanded content – lekki margines od góry */
+.expanded-content {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Wiadomości na dole – odstęp od góry */
+.coin-message,
+.coin-tx-link {
+  margin-top: 16px;
+  font-size: clamp(12.5px, 3.7vw, 14px);
+  word-break: break-word;
+}
+
+/* ============================================= */
+/* TABLET + DESKTOP (od 601px)                  */
+/* ============================================= */
+
+@media (min-width: 601px) {
+  .coin-card {
+    max-width: 280px !important;         /* poszerzone jak wcześniej */
+    border-radius: 20px;
+    padding: 22px 18px;                  /* desktop: trochę mniej niż mobile, ale nadal z marginesem */
+  }
+
+  .coin-header {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .coin-rate {
+    margin: 0 0 14px 0;
+  }
+
+  .coin-buy-group {
+    flex-direction: row;
+    gap: 8px;
+    margin: 0 0 14px 0;
+  }
+
+  .progress-section {
+    margin: 14px 0 18px 0;
+  }
+
+  .more-info-btn {
+    margin: 10px 0 14px 0;
+    padding: 10px;
+  }
+
+  .expanded-content {
+    margin-top: 10px;
+    padding-top: 14px;
+  }
+
+  .coin-message,
+  .coin-tx-link {
+    margin-top: 14px;
+  }
+}
+
+/* Bardzo małe ekrany – nie zmniejszamy paddingu */
+@media (max-width: 380px) {
+  .coin-card {
+    padding: 20px 16px;                  /* nadal z marginesem, nie za ciasno */
+  }
+}
+.coin-buy-btn {
+  background: linear-gradient(90deg, #00ff88, #00cc66, #00ffaa);
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+  transition: all 0.3s ease;
+}
+
+.coin-buy-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.9);
+}
+
+.coin-buy-btn:active {
+  transform: scale(0.97);
+}
+
+.early-spots-badge {
+  font-size: clamp(10px, 2.8vw, 11px);      /* naprawdę malutki */
+  color: #ff3366;                           /* delikatny czerwony/czerwono-różowy akcent */
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 4px;                       /* mały odstęp od przycisku */
+  letter-spacing: 0.3px;
+  opacity: 0.9;
+}
+
+/* Na desktopie jeszcze mniejszy i bliżej przycisku */
+@media (min-width: 601px) {
+  .early-spots-badge {
+    font-size: 10.5px;
+    margin-bottom: 3px;
+  }
+}
+
+/* Progress bar – kontener */
+.coin-progress-bar {
+  height: 10px;                          /* lekko wyższy, żeby puls był widoczny */
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+}
+
+/* Pulsujący fill */
+.coin-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff3366, #ff6b6b, #ff3366); /* neon magenta/orange */
+  transition: width 1.2s ease-out;       /* płynne rozszerzanie */
+  animation: pulseGlow 2.8s infinite ease-in-out;
+  box-shadow: 
+    0 0 12px #ff3366,
+    0 0 24px #ff6b6b,
+    0 0 36px rgba(255, 51, 102, 0.6);
+}
+
+/* Pulsująca animacja */
+@keyframes pulseGlow {
+  0%, 100% {
+    transform: scaleX(1);
+    box-shadow: 
+      0 0 12px #ff3366,
+      0 0 24px #ff6b6b,
+      0 0 36px rgba(255, 51, 102, 0.6);
+  }
+  50% {
+    transform: scaleX(1.03);             /* delikatne rozszerzenie */
+    box-shadow: 
+      0 0 20px #ff3366,
+      0 0 40px #ff6b6b,
+      0 0 60px rgba(255, 51, 102, 0.9);
+  }
+}
+
+/* Procent – mocniejszy kolor, żeby pasował do paska */
+.progress-percent {
+  font-size: clamp(11px, 3.2vw, 12.5px);
+  color: #ff6b6b;                        /* różowo-pomarańczowy akcent */
+  font-weight: 700;
+  margin-top: 6px;
+  text-align: right;
+  text-shadow: 0 0 6px rgba(255, 107, 107, 0.6);
+}

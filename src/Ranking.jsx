@@ -1,177 +1,267 @@
 import React, { useState, useEffect } from 'react';
 import { PublicKey, Transaction, SystemProgram } from '@solana/web3.js';
+import { getAssociatedTokenAddress, getAccount, getMint, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import axios from 'axios';
+import { useAppKit } from '@reown/appkit/react';
 import './Ranking.css';
 
+const MINT_ADDRESS = 'DWPLeuggJtGAJ4dGLXnH94653f1xGE1Nf9TVyyiR5U35';
+const MINIMUM_INSTANT = 0.1;
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:10000';
+
 export default function Ranking({ address, connection }) {
+  const { open } = useAppKit();
+
   const [ranking, setRanking] = useState([]);
-  const [balance, setBalance] = useState(0);
+  const [userBalance, setUserBalance] = useState(0);
   const [username, setUsername] = useState('');
   const [isUsernameValid, setIsUsernameValid] = useState(false);
   const [sending, setSending] = useState(false);
+  const [decimals, setDecimals] = useState(9); // domyślna wartość, potem się zaktualizuje
 
-  const coefBalance = 1.0;
-  const coefShopping = 2.2;
-
-  // Ustaw API_URL z zmiennej środowiskowej
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-  const fetchRanking = async () => {
+  // Pobieranie balansu tokena $INSTANT
+  const fetchTokenBalance = async (pubkey) => {
+    if (!connection || decimals === 0) return 0;
     try {
-      const response = await axios.get(`${API_URL}/ranking`);
-      const data = response.data;
-
-      const updatedData = data.map((entry) => ({
-        ...entry,
-        score: entry.balance * coefBalance + (entry.shopping || 0) * coefShopping,
-      }));
-
-      setRanking(updatedData);
-    } catch (error) {
-      console.error('Błąd podczas pobierania rankingu:', error);
+      const mint = new PublicKey(MINT_ADDRESS);
+      const ata = await getAssociatedTokenAddress(
+        mint,
+        pubkey,
+        true, // allowOwnerOffCurve – wymagane dla Token-2022
+        TOKEN_2022_PROGRAM_ID
+      );
+      const account = await getAccount(connection, ata, 'confirmed', TOKEN_2022_PROGRAM_ID);
+      return Number(account.amount) / Math.pow(10, decimals);
+    } catch (e) {
+      return 0;
     }
   };
 
-  const addToRankingAsync = async () => {
-    if (!address || balance <= 0 || !username.trim()) return;
-
-    try {
-      const response = await axios.post(`${API_URL}/ranking`, {
-        address,
-        balance,
-        username,
-      });
-
-      fetchRanking();
-      setUsername('');
-    } catch (error) {
-      console.error('Błąd podczas dodawania użytkownika do rankingu:', error);
-    }
-  };
-
+  // Pobieranie liczby miejsc po przecinku minta
   useEffect(() => {
-    fetchRanking();
-  }, []);
-
-  useEffect(() => {
-    if (!address || !connection) return;
-
-    const fetchBalance = async () => {
+    if (!connection) return;
+    const fetchDecimals = async () => {
       try {
-        const publicKey = new PublicKey(address);
-        const balanceLamports = await connection.getBalance(publicKey);
-        setBalance(balanceLamports / 1_000_000_000);
-      } catch (error) {
-        console.error('Error fetching balance:', error);
+        const mint = new PublicKey(MINT_ADDRESS);
+        const mintInfo = await getMint(connection, mint, 'confirmed', TOKEN_2022_PROGRAM_ID);
+        setDecimals(mintInfo.decimals);
+      } catch (e) {
+        console.error('Błąd pobierania decimals:', e);
       }
     };
+    fetchDecimals();
+  }, [connection]);
 
-    fetchBalance();
-  }, [address, connection]);
+  // Pobieranie rankingu z backendu + live balance'y
+  const fetchRanking = async () => {
+    try {
+      const res = await axios.get(`${API_URL}/ranking`);
+      const data = res.data; // [{ address, username, shopping }]
 
-  const handleUsernameChange = (e) => {
-    const value = e.target.value;
-    setUsername(value);
-    setIsUsernameValid(value.trim().length > 0);
+      if (!connection || decimals === 0) {
+        setRanking(data.map(e => ({ ...e, balance: 0, score: e.shopping || 0 })));
+        return;
+      }
+
+      const updated = await Promise.all(
+        data.map(async (entry) => {
+          const balance = await fetchTokenBalance(new PublicKey(entry.address));
+          return {
+            ...entry,
+            balance,
+            score: balance + (entry.shopping || 0)
+          };
+        })
+      );
+
+      // Sortowanie po score (malejąco)
+      setRanking(updated.sort((a, b) => b.score - a.score));
+    } catch (e) {
+      console.error('Błąd pobierania rankingu:', e);
+    }
   };
 
-  const sendSol = async (lamports) => {
-    if (!address) {
-      alert('Proszę połączyć portfel, aby wysłać SOL.');
+  // Automatyczne odświeżanie rankingu co 30s
+  useEffect(() => {
+    fetchRanking();
+    const interval = setInterval(fetchRanking, 30000);
+    return () => clearInterval(interval);
+  }, [connection, decimals]);
+
+  // Pobieranie balansu zalogowanego użytkownika
+  useEffect(() => {
+    if (!address || !connection || decimals === 0) {
+      setUserBalance(0);
       return;
     }
 
+    const fetchUser = async () => {
+      const bal = await fetchTokenBalance(new PublicKey(address));
+      setUserBalance(bal);
+    };
+
+    fetchUser();
+    const interval = setInterval(fetchUser, 15000);
+    return () => clearInterval(interval);
+  }, [address, connection, decimals]);
+
+  // Dołączanie do leaderboardu
+  const joinLeaderboard = async () => {
+    if (userBalance < MINIMUM_INSTANT || !username.trim()) return;
+
     try {
-      const senderPublicKey = new PublicKey(address);
-      const recipientPublicKey = new PublicKey('HFtPNBwf85W84TYJpBLED2LnbZiE1vHGZuYC8bQWfxJn');
-
-      const { blockhash } = await connection.getLatestBlockhash();
-      const transferInstruction = SystemProgram.transfer({
-        fromPubkey: senderPublicKey,
-        toPubkey: recipientPublicKey,
-        lamports,
-      });
-
-      const transaction = new Transaction({
-        recentBlockhash: blockhash,
-        feePayer: senderPublicKey,
-      }).add(transferInstruction);
-
       setSending(true);
-
-      const signedTransaction = await window.solana.signTransaction(transaction);
-      const txid = await connection.sendRawTransaction(signedTransaction.serialize(), {
-        skipPreflight: false,
+      await axios.post(`${API_URL}/ranking`, {
+        address,
+        username: username.trim(),
       });
-
-      console.log('Transaction sent:', txid);
-      alert('SOL wysłane pomyślnie!');
-
-      await axios.post(`${API_URL}/addTransaction`, { signature: txid });
+      setUsername('');
+      setIsUsernameValid(false);
       fetchRanking();
-    } catch (error) {
-      console.error('Transaction error:', error.message || error);
-      alert('Błąd podczas przetwarzania transakcji.');
+    } catch (e) {
+      console.error(e);
+      alert('Błąd dołączenia do leaderboardu. Spróbuj ponownie.');
     } finally {
       setSending(false);
     }
   };
 
-  const updateShopping = async (lamports, points) => {
-    if (!address) return;
+  // Wysyłanie SOL do odbiorcy (za gifty)
+  const sendSol = async (lamports) => {
+    if (!address || !connection) {
+      alert('Connect your wallet first.');
+      return false;
+    }
 
     try {
-      await sendSol(lamports);
+      const sender = new PublicKey(address);
+      const recipient = new PublicKey('GvsBqGfzrbE4j4hkbUCppJPfMfejWwpJzkGD8UuQcRZr');
 
-      const response = await axios.post(`${API_URL}/shopping`, {
-        address,
-        points,
-      });
+      const { blockhash } = await connection.getLatestBlockhash();
+      const tx = new Transaction().add(
+        SystemProgram.transfer({
+          fromPubkey: sender,
+          toPubkey: recipient,
+          lamports,
+        })
+      );
+      tx.recentBlockhash = blockhash;
+      tx.feePayer = sender;
 
-      fetchRanking();
+      setSending(true);
+      const signed = await window.solana.signTransaction(tx);
+      const txid = await connection.sendRawTransaction(signed.serialize());
+      await connection.confirmTransaction(txid);
+
+      // Opcjonalnie: zapis transakcji w innym endpoincie
+      await axios.post(`${API_URL}/addTransaction`, { signature: txid });
+      return true;
     } catch (error) {
-      console.error('Błąd podczas aktualizacji shopping:', error);
+      console.error('Transaction failed:', error);
+      alert('Transaction failed. Check your SOL balance.');
+      return false;
+    } finally {
+      setSending(false);
+    }
+  };
+
+  // Kupno giftu → wysyłka SOL + dodanie punktów shopping
+  const buyGift = async (solAmount, points) => {
+    const lamports = solAmount * 1_000_000_000;
+    const success = await sendSol(lamports);
+    if (success) {
+      await axios.post(`${API_URL}/shopping`, { address, points });
+      fetchRanking();
     }
   };
 
   return (
-    <div className="ranking-container">
-      <h2>Ranking</h2>
-      <p className="instruction">
-        Podaj nazwę username i potwierdź, aby dodać się do naszego rankingu.
-      </p>
-      <div className="input-container">
-        <input
-          id="username"
-          type="text"
-          value={username}
-          onChange={handleUsernameChange}
-          placeholder="Wprowadź nazwę użytkownika"
-        />
-        <button
-          onClick={addToRankingAsync}
-          disabled={!isUsernameValid || balance <= 0 || !address}
-        >
-          Submit
-        </button>
+    <>
+      <div className="sr-only">
+        <h1>Cooking Crypto Leaderboard – Top 30 Players Ranking</h1>
+        <p>Hold at least 0.1 $INSTANT to join. 1 $INSTANT = 1 point. Buy gifts to boost your score!</p>
       </div>
-      <h3>Ranking użytkowników</h3>
-      <div className="ranking-list">
-        {ranking.sort((a, b) => b.score - a.score).slice(0, 30).map((entry, index) => (
-          <div key={index} className="ranking-item">
-            <span>{index + 1}</span>
-            <span>{entry.username || 'Nieznana'}</span>
-            <span>{`${entry.address.slice(0, 5)}...${entry.address.slice(-5)}`}</span>
-            <span>{entry.balance.toFixed(2)} SOL</span>
-            <span>{entry.shopping || 0} pkt</span>
-            <span>{entry.score.toFixed(2)} pkt</span>
+
+      <div className="ranking-container" role="region" aria-labelledby="ranking-title">
+        <h2 id="ranking-title" className="lottery-title">Leaderboard</h2>
+
+        <div className="ranking-info-box">
+          <p>
+            <strong>To join the leaderboard:</strong> You need to hold at least <strong>0.1 $INSTANT</strong>.<br />
+            Buy tokens in the <a href="#presale" className="presale-link">Presale section</a> → get ranked instantly!
+          </p>
+        </div>
+        <div className="input-container">
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              setIsUsernameValid(e.target.value.trim().length > 0);
+            }}
+            placeholder="Enter your nickname"
+            disabled={!address || userBalance < MINIMUM_INSTANT}
+          />
+
+          {/* Przycisk połączenia / dołączenia */}
+          {!address ? (
+            <appkit-button size="md" labelConnect="Connect Wallet" />
+          ) : userBalance < MINIMUM_INSTANT ? (
+            <button disabled className="disabled-btn">
+              Need 0.1 $INSTANT to join
+            </button>
+          ) : (
+            <button
+              onClick={joinLeaderboard}
+              disabled={!isUsernameValid || sending}
+            >
+              Join Leaderboard
+            </button>
+          )}
+
+          {/* Przyciski giftów */}
+          <div className="shopping-buttons">
+            <button
+              onClick={() => buyGift(0.1, 10)}
+              className="shop-btn chili"
+              data-tooltip="Chili: +10 pts → 0.1 SOL"
+              disabled={sending || userBalance < MINIMUM_INSTANT}
+            >
+              <div className="emoji">🌶️</div>
+             
+            </button>
+
+            <button
+              onClick={() => buyGift(0.02, 2)}
+              className="shop-btn shrimp"
+              data-tooltip="Shrimp: +2 pts → 0.02 SOL"
+              disabled={sending || userBalance < MINIMUM_INSTANT}
+            >
+              <div className="emoji">🍤</div>
+           
+            </button>
           </div>
-        ))}
+        </div>
+
+        {/* Lista rankingu – top 30 */}
+        <div className="ranking-list">
+          {ranking.slice(0, 30).map((entry, index) => (
+            <div key={entry.address || index} className="ranking-item">
+              <span className="rank-position">#{index + 1}</span>
+              <span className="username">{entry.username || 'Anonymous'}</span>
+              <span className="score">{entry.score.toFixed(1)} pts</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Legenda punktacji */}
+        <div className="shopping-legend">
+          <strong>Scoring:</strong> 1 $INSTANT = 1 point<br />
+          Buy gifts to boost your rank:<br />
+          <span className="lemon">Chili</span>: <strong>0.1 SOL → +10 pts</strong> • 
+          <span className="orange">Shrimp</span>: <strong>0.02 SOL → +2 pts</strong>
+        </div>
       </div>
-      <div className="shopping-buttons">
-        <button onClick={() => updateShopping(0.01 * 1_000_000_000, 1000)}>Buy Orange (0.01 SOL, +1000 pkt)</button>
-        <button onClick={() => updateShopping(0.005 * 1_000_000_000, 250)}>Buy Lemon (0.005 SOL, +250 pkt)</button>
-      </div>
-    </div>
+    </>
   );
 }
