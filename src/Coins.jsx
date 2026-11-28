@@ -224,6 +224,16 @@ const randomBetween = (min, max) => Math.random() * (max - min) + min;
           {progress.toFixed(1)}% • Phase 1
           {loadingProgress && <span style={{ marginLeft: "8px", opacity: 0.7 }}>↻</span>}
         </div>
+{/* DODAJ TO */}
+<p style={{ 
+  textAlign: 'center', 
+  margin: '8px 0 4px', 
+  fontSize: '0.85rem', 
+  color: '#ff6b6b', 
+  fontWeight: 600 
+}}>
+  Early price – limited Phase 1 spots
+</p>
       </div>
 
       <button className="more-info-btn" onClick={() => setShowMore(!showMore)}>
