@@ -1,66 +1,56 @@
-import { useState, useEffect } from 'react';
+
+import React from 'react';
 import './Loadscreen.css';
 
-export default function LoadingScreen({ onReady }) {
-  const [progress, setProgress] = useState(0);
-  const [text, setText] = useState('Connecting to Solana...');
-
-  useEffect(() => {
-    const messages = [
-      'Connecting to Solana...',
-      'Loading player data...',
-      'Preparing Coin of the Day...',
-      'Checking lottery status...',
-      'Loading rankings...',
-      'Almost there!',
-      'Welcome on CookingCrypto!'
-    ];
-
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i < messages.length) {
-        setText(messages[i]);
-        setProgress(((i + 1) / messages.length) * 100);
-        i++;
-      } else {
-        clearInterval(interval);
-        setTimeout(() => onReady?.(), 1000); // 1 sekunda na finalny efekt
-      }
-    }, 750);
-
-    return () => clearInterval(interval);
-  }, [onReady]);
-
+export default function LoadingScreen() {
   return (
-    <div className="loading-screen">
-      <div className="loading-content">
-        <img
-          src="https://i.imgur.com/tU3kiOd.jpeg"
-          alt="Surfer Logo"
-          className="loading-logo"
-        />
+    <div
+      className="cc-loading-screen"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Cooking Crypto"
+    >
+      <div className="cc-loading-glow cc-glow-one" />
+      <div className="cc-loading-glow cc-glow-two" />
 
-        <h2>{text}</h2>
+      <div className="cc-loading-content">
 
-        {/* Progress bar – teraz działa idealnie */}
-        <div className="progress-container">
-          <div
-            className="progress-bar"
-            style={{
-              width: `${progress}%`,
-              transition: progress > 0 ? 'width 0.7s cubic-bezier(0.65, 0, 0.35, 1)' : 'none'
-            }}
-          />
+        <div className="cc-loading-logo">
+          <span>◎</span>
         </div>
 
-        {/* Jeden, mega ładny spinner z efektami */}
-        <div
-          className={`spinner ${
-            progress > 30 ? 'pulsing' : ''
-          } ${progress >= 90 ? 'final-glow' : ''}`}
-        />
+        <div className="cc-loading-brand">
+          <span className="cc-loading-brand-name">
+            COOKING CRYPTO
+          </span>
+          <span className="cc-loading-brand-subtitle">
+            THE SOLANA KITCHEN
+          </span>
+        </div>
 
-        <p className="loading-percentage">{Math.round(progress)}%</p>
+        <div className="cc-loading-divider" />
+
+        <h2 className="cc-loading-title">
+          Preparing your kitchen
+        </h2>
+
+        <p className="cc-loading-description">
+          Getting the Cooking Crypto experience ready.
+        </p>
+
+        <div className="cc-loading-progress">
+          <div className="cc-loading-progress-fill" />
+        </div>
+
+        <div className="cc-loading-status">
+          <span className="cc-loading-dot" />
+          <span>Loading application modules</span>
+        </div>
+
+      </div>
+
+      <div className="cc-loading-footer">
+        POWERED BY SOLANA
       </div>
     </div>
   );

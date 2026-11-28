@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
+import './App.modern.css';
 
 // === REOWN APPKIT 
 import { createAppKit, useAppKitAccount, AppKitProvider } from '@reown/appkit/react';
@@ -16,8 +17,9 @@ import { Link } from 'react-router-dom';
 import Investor from './Investor.jsx'; 
 import PageHelmet from './SEO/PageHelmet'; 
 
+
 // === LAZY 
-const LazyBarTop = lazy(() => import('./BarTop.jsx'));
+
 const LazyCoins = lazy(() => import('./Coins.jsx'));
 const LazyPump = lazy(() => import('./Pump.jsx'));
 const LazyChart = lazy(() => import('./Chart.jsx'));
@@ -41,8 +43,8 @@ const solanaWeb3JsAdapter = new SolanaAdapter({
 });
 
 const metadata = {
-  name: 'Surfer',
-  description: 'Presale • Lottery • Ranking',
+  name: 'Cooking crypto',
+  description: 'Solana discovery • Presale research • Community',
   url: window.location.origin,
   icons: ['https://i.imgur.com/tU3kiOd.jpeg']
 };
@@ -97,16 +99,27 @@ function Home() {
 
       <div className="app-container">
         <main className="main">
-                 <Suspense fallback={<div className="card-skeleton">Loading INVESTORS...</div>}>
+                
+  <Suspense fallback={<div className="card-skeleton">Loading community...</div>}>
   <div className="card-wrapper investors-wrapper">
-    <Investor />  
-    <LazyBarTop />
+    <Investor />
   </div>
 </Suspense>
+
 
           <div className="hero-section">
             <div className="hero-center">
              <div className="featured-container">
+              <div className="hero-copy">
+  <div className="hero-eyebrow">The Solana kitchen · On-chain discovery</div>
+  <h1 className="hero-heading">
+    Find the next <span>100×</span> recipe.
+  </h1>
+  <p className="hero-description">
+    Fresh Solana launches, presale research and community picks —
+    served daily. Do your own research before investing.
+  </p>
+</div>
 
   {/* HOT PRESALE – priorytet */}
 <Suspense fallback={<div className="card-skeleton">Loading HOT PRESALE...</div>}>
@@ -135,17 +148,7 @@ function Home() {
   {/* x10 TOKEN – analogicznie */}
   <Suspense fallback={<div className="card-skeleton">Loading x10 TOKEN...</div>}>
     <div className="card-wrapper soon-wrapper">
-      <div className="card-title">x10 TOKEN</div>
       
-      <div className="soon-ready">
-        <LazyChart />
-        <div className="soon-overlay">
-          <div className="soon-content">
-            <div className="soon-label">SOON</div>
-            <div className="soon-subtext">Cooking in Progress </div>
-          </div>
-        </div>
-      </div>
     </div>
   </Suspense>
 

@@ -99,41 +99,6 @@
   .featured-container { gap: 16px; }
 }
 
-/* === LIVE INVESTORS BAR - PASEK PRAWA GÓRA === */
-.investor-bar {
-  position: fixed;
-  top: 85px;           /* pod Twoim MobileNavBar / top-bar */
-  right: 20px;
-  background: linear-gradient(145deg, #1a1a2e, #0f1629);
-  border: 2px solid #ff0033;
-  border-radius: 50px;
-  padding: 8px 22px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.35rem;
-  font-weight: 900;
-  color: #fff;
-  box-shadow: 0 0 25px rgba(255, 0, 51, 0.6);
-  z-index: 9999;
-  max-width: 25vw;
-  white-space: nowrap;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.live-number {
-  color: #ff0033;
-  font-size: 1.55rem;
-  transition: all 0.4s ease;
-}
-
-.live-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  opacity: 0.85;
-  letter-spacing: 1px;
-}
 
 /* Animacja flash przy nowym Chefie */
 .flash {
@@ -868,5 +833,25 @@ h1, h2, h3, .coin-title {
   .hot-presale-priority {
     width: 96% !important;
     max-width: 480px !important;
+  }
+}
+
+
+.investors-wrapper {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.investors-wrapper > * {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .investors-wrapper {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

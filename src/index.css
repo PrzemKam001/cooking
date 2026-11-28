@@ -44,3 +44,12 @@ h1 {
     color-scheme: dark; /* Override to keep dark theme */
   }
 }
+
+.app-shell {
+  min-height: 100vh;
+  background: #0b100d;
+}
+
+.app-content {
+  min-height: calc(100vh - 1px);
+}

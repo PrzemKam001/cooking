@@ -1,47 +1,46 @@
 // src/InstantHeader.jsx
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import './InstantHeader.css';
 import logo from './assets/logo.png';
 
 export default function InstantHeader() {
   return (
-    <>
-      <Helmet>
-        <title>Cooking Crypto – Coin Of The Day Solana | x10 GEM & Presale</title>
-        <meta
-          name="description"
-          content="Daily hidden gem for $1 • Win 11 SOL lottery • Exclusive presales • Casino games • Leaderboard exposure"
-        />
-      </Helmet>
-
-      <header className="header" aria-label="Main header">
-        <div className="logo-brand">
+    <header className="cc-header" aria-label="Cooking Crypto main header">
+      <a className="cc-brand" href="/" aria-label="Cooking Crypto home">
+        <span className="cc-brand-mark">
           <img
             src={logo}
-            alt="Cooking Crypto logo"
-            className="logo-image"
-            width="60"
-            height="60"
+            alt=""
+            className="cc-logo-image"
+            width="48"
+            height="48"
             loading="eager"
             fetchPriority="high"
           />
+        </span>
 
-          <div className="brand-text">
-            <span className="cooking">Cooking</span>
-            <span className="crypto">Crypto</span>
-          </div>
-
-          <span className="sr-only">
-            – Daily Solana Coin Of The Day | x10 GEM | Exclusive Presale
+        <span className="cc-brand-copy">
+          <span className="cc-brand-name">
+            <span>Cooking</span>
+            <span>Crypto</span>
           </span>
+          <span className="cc-brand-tagline">SOLANA DISCOVERY</span>
+        </span>
+      </a>
+
+      <div className="cc-header-actions" aria-label="Wallet and network">
+        <div className="cc-wallet-action">
+          <appkit-button
+            size="md"
+            labelConnect="Connect Wallet"
+          />
         </div>
 
-        <nav className="header-nav" aria-label="Wallet connection">
-          <appkit-button size="md" labelConnect="Connect Phantom" />
+        <div className="cc-network-action" aria-label="Select network">
+          <span className="cc-network-indicator" aria-hidden="true" />
           <appkit-network-button />
-        </nav>
-      </header>
-    </>
+        </div>
+      </div>
+    </header>
   );
 }

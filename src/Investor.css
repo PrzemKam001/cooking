@@ -1,0 +1,258 @@
+
+/* =========================================
+   COOKING CRYPTO — COMMUNITY STATUS
+========================================= */
+
+.community-status {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  padding: 17px 22px;
+  box-sizing: border-box;
+
+  color: #f1f7f2;
+  background:
+    radial-gradient(
+      ellipse at 10% 50%,
+      rgba(74, 135, 88, 0.10),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #121b16, #0d1410);
+
+  border: 1px solid rgba(133, 190, 151, 0.2);
+  border-radius: 17px;
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255,255,255,0.035);
+
+  transition:
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.community-status:hover {
+  border-color: rgba(133, 220, 157, 0.38);
+}
+
+.community-status-new {
+  border-color: rgba(101, 217, 139, 0.65);
+  box-shadow: 0 0 24px rgba(101, 217, 139, 0.09);
+}
+
+/* MAIN */
+
+.community-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.community-icon {
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #9be6a9;
+  font-size: 30px;
+  font-weight: 700;
+
+  background: linear-gradient(145deg, #263e2d, #17271d);
+  border: 1px solid rgba(135, 220, 154, 0.2);
+  border-radius: 14px;
+}
+
+.community-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.community-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.community-eyebrow {
+  color: #96a79a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+}
+
+.community-network-tag {
+  color: #a7e8b2;
+  background: rgba(101, 217, 139, 0.1);
+  border: 1px solid rgba(101, 217, 139, 0.16);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.community-count-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.community-count {
+  color: #f4faf5;
+  font-size: clamp(23px, 3vw, 29px);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.community-count-label {
+  color: #9be6a9;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .9px;
+}
+
+.community-new-label {
+  color: #9be6a9;
+  font-size: 9px;
+  font-weight: 800;
+  animation: communityFlash 2.5s ease forwards;
+}
+
+/* DETAILS */
+
+.community-details {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3.5vw, 52px);
+
+  padding-left: 26px;
+  border-left: 1px solid rgba(145, 170, 151, 0.19);
+}
+
+.community-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.community-detail-label {
+  color: #819087;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.community-detail-value {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #eaf2ec;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.solana-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9b8cff;
+  box-shadow: 0 0 9px rgba(155, 140, 255, .6);
+}
+
+@keyframes communityFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+  .community-status {
+    gap: 16px;
+    padding: 15px;
+  }
+
+  .community-details {
+    gap: 16px;
+    padding-left: 16px;
+  }
+
+  .community-detail-value {
+    font-size: 11px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .community-status {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .community-main {
+    gap: 11px;
+  }
+
+  .community-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 26px;
+  }
+
+  .community-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 13px 0 0;
+    border-left: none;
+    border-top: 1px solid rgba(145, 170, 151, 0.17);
+  }
+
+  .community-detail-value {
+    font-size: 10px;
+    white-space: normal;
+  }
+
+  .community-detail-label {
+    font-size: 8px;
+  }
+
+  .community-count {
+    font-size: 25px;
+  }
+
+  .community-eyebrow {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-status,
+  .community-new-label {
+    animation: none;
+    transition: none;
+  }
+}

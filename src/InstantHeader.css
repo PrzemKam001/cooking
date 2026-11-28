@@ -1,149 +1,231 @@
-/* ==================== INSTANT HEADER – MOBILE FIRST 2026 ==================== */
+/* Cooking Crypto — premium compact header */
 
-.header {
-  position: fixed;
+:root {
+  --cc-header-bg: rgba(10, 14, 13, 0.88);
+  --cc-header-border: rgba(157, 255, 91, 0.14);
+  --cc-accent: #a7f36b;
+  --cc-text: #f4f7f2;
+  --cc-muted: #93a39a;
+}
+
+.cc-header,
+.cc-header * {
+  box-sizing: border-box;
+}
+
+.cc-header {
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 68px;
   z-index: 10002;
-  background: rgba(15, 15, 30, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(0, 255, 159, 0.18);
+  width: 100%;
+  min-height: 76px;
+  padding: 10px clamp(16px, 3.2vw, 48px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
-  box-sizing: border-box;
-  gap: 10px;
+  gap: 20px;
+  background:
+    linear-gradient(110deg, rgba(17, 26, 21, 0.97), rgba(10, 14, 13, 0.94) 58%, rgba(15, 21, 19, 0.97));
+  border-bottom: 1px solid var(--cc-header-border);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
-/* Logo + brand */
-.logo-brand {
-  display: flex;
+.cc-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(167, 243, 107, 0.34), transparent);
+}
+
+.cc-brand {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
-  min-width: 0;                    /* zapobiega overflow */
+  gap: 12px;
+  min-width: 0;
+  color: var(--cc-text);
+  text-decoration: none;
 }
 
-.logo-image {
-  height: clamp(34px, 8.5vw, 44px);
-  width: auto;
+.cc-brand-mark {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(167, 243, 107, 0.16), rgba(48, 91, 62, 0.12));
+  border: 1px solid rgba(167, 243, 107, 0.25);
+  box-shadow: 0 0 24px rgba(116, 218, 91, 0.09);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.cc-logo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 0 8px rgba(0, 255, 159, 0.6));
 }
 
-.logo-brand:hover .logo-image {
-  transform: scale(1.06);
+.cc-brand:hover .cc-brand-mark {
+  transform: translateY(-1px);
+  border-color: rgba(167, 243, 107, 0.48);
+  box-shadow: 0 0 28px rgba(116, 218, 91, 0.16);
 }
 
-.brand-text {
+.cc-brand-copy {
   display: flex;
   flex-direction: column;
-  line-height: 0.95;
-  white-space: nowrap;
-}
-
-.cooking,
-.crypto {
-  font-size: clamp(1.05rem, 4.1vw, 1.35rem);
-  font-weight: 900;
-  letter-spacing: 0.45px;
-}
-
-.cooking {
-  background: linear-gradient(90deg, #00ff9f, #00ff80);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.crypto {
-  background: linear-gradient(90deg, #00d0ff, #0099ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-size: clamp(0.95rem, 3.7vw, 1.25rem);
-  margin-top: -2px;
-}
-
-/* Nawigacja z wallet buttons */
-.header-nav {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 1;
+  gap: 3px;
   min-width: 0;
 }
 
-/* AppKit buttons – kompaktowe */
-.header-nav appkit-button,
-.header-nav appkit-network-button {
-  font-size: clamp(0.73rem, 2.35vw, 0.83rem);
-  padding: 6px 11px;
-  min-width: 84px;
-  border-radius: 8px;
-  line-height: 1.1;
-  --background: rgba(0, 255, 159, 0.14);
-  --color: #f0fff5;
-  --border-radius: 8px;
-  --border: 1px solid rgba(0, 255, 159, 0.35);
+.cc-brand-name {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(17px, 1.55vw, 21px);
+  line-height: 0.88;
+  letter-spacing: -0.65px;
+  font-weight: 850;
 }
 
-/* ==================== SCREEN READER ONLY (tylko SEO + accessibility) ==================== */
-.sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
+.cc-brand-name span:first-child {
+  color: #b6f77d;
 }
 
-/* ==================== MOBILE – ultra-dopasowane (bez ucinania) ==================== */
+.cc-brand-name span:last-child {
+  color: #eaf3e7;
+}
 
-@media (max-width: 420px) {
-  .header {
-    height: 62px;
-    padding: 0 9px;
+.cc-brand-tagline {
+  margin-top: 3px;
+  color: var(--cc-muted);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 1.65px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.cc-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 11px;
+  min-width: 0;
+}
+
+.cc-wallet-action,
+.cc-network-action {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* AppKit custom elements: style the host and pass theme tokens through. */
+.cc-header appkit-button,
+.cc-header appkit-network-button {
+  --apkt-accent: #a7f36b;
+  --apkt-border-radius: 13px;
+  --apkt-font-family: inherit;
+  font-family: inherit;
+}
+
+.cc-wallet-action appkit-button {
+  --apkt-color-mix: #a7f36b;
+  --apkt-color-mix-strength: 28%;
+}
+
+.cc-network-action {
+  position: relative;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.cc-network-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #a78bfa;
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.65);
+}
+
+@media (max-width: 600px) {
+  .cc-header {
+    min-height: 66px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .cc-brand {
     gap: 8px;
   }
-  .logo-image { height: 33px; }
-  .cooking { font-size: clamp(0.99rem, 4.3vw, 1.17rem); }
-  .crypto  { font-size: clamp(0.89rem, 3.9vw, 1.07rem); }
 
-  .header-nav appkit-button,
-  .header-nav appkit-network-button {
-    font-size: 0.71rem;
-    padding: 5px 9px;
-    min-width: 78px;
+  .cc-brand-mark {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 12px;
+  }
+
+  .cc-brand-name {
+    font-size: 16px;
+  }
+
+  .cc-brand-tagline {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .cc-header-actions {
+    gap: 7px;
+  }
+
+  .cc-network-action {
+    min-height: 39px;
+    padding: 0 6px;
+    gap: 5px;
   }
 }
 
-@media (max-width: 375px) {
-  .header { padding: 0 8px; gap: 6px; }
-  .logo-image { height: 31px; }
-  .cooking,
-  .crypto { font-size: 1.02rem; letter-spacing: 0.35px; }
+@media (max-width: 390px) {
+  .cc-header {
+    padding-inline: 9px;
+  }
 
-  .header-nav appkit-button,
-  .header-nav appkit-network-button {
-    min-width: 74px;
-    padding: 5px 8px;
-    font-size: 0.69rem;
+  .cc-brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .cc-brand-name {
+    font-size: 14px;
+  }
+
+  .cc-brand-tagline {
+    font-size: 7px;
+    letter-spacing: 0.9px;
+  }
+
+  .cc-header-actions {
+    gap: 5px;
   }
 }
 
-@media (max-width: 360px) {
-  .header { padding: 0 7px; gap: 5px; }
-  .logo-image { height: 30px; }
-
-  .header-nav appkit-button,
-  .header-nav appkit-network-button {
-    min-width: 70px;
-    padding: 4px 7px;
-    font-size: 0.67rem;
+@media (prefers-reduced-motion: reduce) {
+  .cc-brand-mark {
+    transition: none;
   }
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { PublicKey, Connection, Transaction, SystemProgram } from "@solana/web3.js";
 import { TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
-import "./Coins.css";
+import "./Coins.modern.css";
 
 const TOKENS_PER_SOL = 1_176_470;
 const PHASE_1_TOTAL_TOKENS = 100_000_000;
