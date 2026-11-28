@@ -111,7 +111,7 @@ function Home() {
   {/* HOT PRESALE – zostaje normalnie */}
  <Suspense fallback={<div className="card-skeleton">Loading HOT PRESALE...</div>}>
   <div className="card-wrapper" id="hot-presale">
-    <div className="card-title">HOT PRESALE !</div>
+    <div className="card-title">🔥 HOT PRESALE – BUY NOW</div>
     <LazyCoins connection={connection} address={address} />
   </div>
 </Suspense>

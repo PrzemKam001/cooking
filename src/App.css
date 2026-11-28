@@ -677,19 +677,18 @@ h1, h2, h3, .coin-title {
 /* ==================== MOBILE – dokładnie 60% + idealne centrowanie ==================== */
 @media (max-width: 600px) {
   .featured-container {
-    display: flex !important;           /* flex zamiast grid – stabilniejsze na iOS */
+    display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    gap: 38px !important;
-    padding: 30px 16px 70px !important;
+    gap: 28px !important;
+    padding: 20px 12px 60px !important;
     width: 100% !important;
   }
 
   .card-wrapper {
-    width: 60% !important;
-    max-width: 325px !important;        /* bezpieczny limit */
+    width: 94% !important;          /* było 60% – teraz większe i lepiej klikalne */
+    max-width: 420px !important;
     margin: 0 auto !important;
-    padding: 0;
   }
 
   /* Wszystkie karty i tytuły zawsze 100% wrappera */
@@ -821,4 +820,17 @@ h1, h2, h3, .coin-title {
     padding: 28px 16px 44px;
     font-size: 0.74rem;
   }
+}
+/* Mocniejszy CTA na presale */
+.coin-buy-btn {
+  padding: 14px 20px !important;
+  font-size: 1.05rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.5px;
+  box-shadow: 0 6px 20px rgba(0, 255, 157, 0.35);
+}
+
+.coin-buy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 255, 157, 0.5);
 }
