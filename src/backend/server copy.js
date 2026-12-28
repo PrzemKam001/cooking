@@ -27,7 +27,9 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 
 // Ścieżki
-const RANKING_DB_PATH = path.resolve('./ranking.db');
+const RANKING_DB_PATH = IS_RENDER 
+  ? '/data/ranking.db' 
+  : path.resolve('./ranking.db');
 const DATA_DIR = path.resolve('./data');
 const coinDataPath = path.resolve('./data/coindata.json');
 
@@ -61,6 +63,17 @@ const rankingDb = new sqlite3.Database(RANKING_DB_PATH, (err) => {
   }
 });
 
+const investorsDb = new sqlite3.Database(RANKING_DB_PATH, (err) => {  // używamy tej samej bazy co ranking
+  if (err) console.error('Błąd investors:', err);
+});
+
+investorsDb.run(`
+  CREATE TABLE IF NOT EXISTS investors (
+    walletAddress TEXT PRIMARY KEY,
+    joinedAt DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`, () => console.log('✅ Tabela investors gotowa'));
+
 // Backup przy starcie
 const backupPath = path.resolve('./ranking-backup.db');
 if (fs.existsSync(RANKING_DB_PATH)) {
@@ -77,15 +90,56 @@ if (fs.existsSync(RANKING_DB_PATH)) {
   });
 });
 
+
+
 // ================== MIDDLEWARE ==================
 app.use(cors({
-  origin: ['https://cotd-one.vercel.app', 'http://localhost:5173', 'https://www.cookingcrypto.org', 'https://cookingcrypto.org'],
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true
+  origin: [
+    'https://cookingcrypto.org',
+    'https://www.cookingcrypto.org',
+    'http://localhost:5173',
+    'https://cotd-one.vercel.app'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 200
 }));
 
-app.use(express.json()); 
+app.use(express.json());
 
+// ====================== INVESTORS API (SQLite) ======================
+
+app.get('/api/investors/count', (req, res) => {
+  investorsDb.get('SELECT COUNT(*) as total FROM investors', (err, row) => {
+    if (err) {
+      console.error(err);
+      return res.json({ total: 0 });
+    }
+    res.json({ total: row.total });
+  });
+});
+
+app.post('/api/investors/register', (req, res) => {
+  const { walletAddress } = req.body;
+
+  if (!walletAddress || walletAddress.length < 32) {
+    return res.status(400).json({ error: 'Niepoprawny adres' });
+  }
+
+  investorsDb.run(
+    'INSERT OR IGNORE INTO investors (walletAddress) VALUES (?)',
+    [walletAddress.toLowerCase()],
+    function (err) {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Błąd bazy' });
+      }
+      const wasNew = this.changes > 0;
+      res.json({ success: true, wasNew });
+    }
+  );
+});
 
 app.use('/api/payoutpresale', payoutPresaleRouter);
 app.use('/api/payoutslot', payoutRouter);
@@ -208,59 +262,7 @@ app.post('/shopping', async (req, res) => {
 
 
 
-// === Na górze pliku (po imports) ===
-const mongoose = require('mongoose'); // jeśli jeszcze nie masz
 
-// Model (możesz wrzucić do osobnego pliku models/Investor.js)
-const investorSchema = new mongoose.Schema({
-  walletAddress: { type: String, required: true, unique: true, index: true },
-  date: { type: String, required: true },           // YYYY-MM-DD
-  joinedAt: { type: Date, default: Date.now }
-});
-
-const Investor = mongoose.model('Investor', investorSchema);
-
-// === ROUTES (najlepiej w osobnym routerze, ale dla szybkości dodaj bezpośrednio) ===
-
-// GET aktualne liczby
-app.get('/api/investors/count', async (req, res) => {
-  try {
-    const todayStr = new Date().toISOString().split('T')[0];
-
-    const total = await Investor.countDocuments();
-    const todayCount = await Investor.countDocuments({ date: todayStr });
-
-    res.json({ total, today: todayCount });
-  } catch (err) {
-    res.status(500).json({ total: 0, today: 0 });
-  }
-});
-
-// POST – zarejestruj inwestora (tylko jeśli nowy dzisiaj)
-app.post('/api/investors/register', async (req, res) => {
-  const { walletAddress } = req.body;
-  const todayStr = new Date().toISOString().split('T')[0];
-
-  if (!walletAddress) return res.status(400).json({ error: 'Brak adresu' });
-
-  try {
-    // Opcjonalna walidacja Solana (masz już PublicKey w App.jsx)
-    // const { PublicKey } = require('@solana/web3.js');
-    // new PublicKey(walletAddress); // rzuci błąd jeśli niepoprawny
-
-    const existing = await Investor.findOne({ walletAddress, date: todayStr });
-
-    if (!existing) {
-      await Investor.create({ walletAddress, date: todayStr });
-      res.json({ success: true, wasNew: true });
-    } else {
-      res.json({ success: true, wasNew: false });
-    }
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Błąd serwera' });
-  }
-});
 
 // ================== POZOSTAŁE ENDPOINTY ==================
 app.post('/addTransaction', addRandomTransaction);

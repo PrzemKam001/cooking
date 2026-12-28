@@ -128,22 +128,54 @@ function Home() {
     <LazyCoins connection={connection} address={address} />
   </div>
 </Suspense>
-  {/* PUMPFUN – z SOON */}
-  <Suspense fallback={<div className="card-skeleton">Loading PUMPFUN...</div>}>
-    <div className="card-wrapper soon-wrapper">
-      <div className="card-title">PUMPFUN COINS</div>
-      
-      <div className="soon-ready">           {/* ← nowy kontener z position relative */}
-        <LazyPump />
-        <div className="soon-overlay">
-          <div className="soon-content">
-            <div className="soon-label">SOON</div>
-            <div className="soon-subtext">Cooking in Progress...</div>
-          </div>
-        </div>
+ 
+{/* PUMPFUN COINS – NPCME */}
+<div className="card-wrapper npcme-card">
+  <div className="card-title">
+    <span className="npcme-title-dot"></span>
+    PUMPFUN COINS
+  </div>
+
+  <div className="npcme-inner">
+
+    <div className="npcme-status">
+      <span className="npcme-status-dot"></span>
+      PUMPFUN TOKEN
+    </div>
+
+    {/* LOGO – później podmień NPC na własny obraz */}
+    <div className="npcme-logo-frame">
+      <div className="npcme-logo-placeholder">
+        NPC
       </div>
     </div>
-  </Suspense>
+
+    <div className="npcme-token-symbol">$NPCme</div>
+    <div className="npcme-token-name">NPCME</div>
+
+    <div className="npcme-description">
+      The next character in the Solana kitchen.
+    </div>
+
+    <div className="npcme-divider"></div>
+
+    <a
+      href="https://pump.fun/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="npcme-buy-button"
+    >
+      BUY NOW <span>↗</span>
+    </a>
+
+    <div className="npcme-footer">
+      <span>POWERED BY</span>
+      <strong>PUMP.FUN</strong>
+    </div>
+
+  </div>
+</div>
+
 
   {/* x10 TOKEN – analogicznie */}
   <Suspense fallback={<div className="card-skeleton">Loading x10 TOKEN...</div>}>
