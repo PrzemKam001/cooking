@@ -1,291 +1,599 @@
-import React, { useState, useEffect } from "react";
-import { PublicKey, Connection, Transaction, SystemProgram } from "@solana/web3.js";
-import { TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import "./Presale.css";
-import { getAssociatedTokenAddress } from "@solana/spl-token";
 
-const TOKENS_PER_SOL = 1_176_470; // Phase 1: 100M INSTANT za 85 SOL → 1 SOL = 1,176_470 INSTANT
-const PHASE_1_TOTAL_TOKENS = 100_000_000; // 10% z 1B
-const PHASE_1_TARGET_SOL = 85;
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:10000"
+).replace(/\/$/, "");
 
-// Zmieniłem RPC na oficjalne publiczne Solana – nie wymaga API key i nie daje 403
-const publicConnection = new Connection(
-  "https://mainnet.helius-rpc.com/?api-key=20197e39-1d7d-4b77-b6a5-6594c59b0b46",
-  "confirmed"
-);
+const TREASURY_ADDRESS =
+  "F7uNRQwhj7xwHpN8vQLLQj9ihiMFcR4WhMrWCHsTCJwx";
+
+const TOKEN_LOGO =
+  "https://gateway.pinata.cloud/ipfs/bafybeiey3sz76v2otmcm3xsygukc6dzfjxshncyoi3k3zv4fiqz3h23a3i";
+
+const PHASE_SOL = 85n;
+const PHASE_TOKENS = 100_000_000n;
+const LAMPORTS_PER_SOL = 1_000_000_000n;
+const TOKEN_SCALE = 1_000_000_000n;
+const MIN_LAMPORTS = 1_000_000n;
+
+function parseSolToLamports(value) {
+  const normalized = String(value).trim().replace(",", ".");
+
+  if (!/^\d+(\.\d{1,9})?$/.test(normalized)) {
+    throw new Error("Enter a valid SOL amount (up to 9 decimal places).");
+  }
+
+  const [whole, fraction = ""] = normalized.split(".");
+  return (
+    BigInt(whole) * LAMPORTS_PER_SOL +
+    BigInt((fraction + "000000000").slice(0, 9))
+  );
+}
+
+function formatInteger(value) {
+  return new Intl.NumberFormat("en-US").format(Number(value));
+}
+
+function formatTokenAmount(raw) {
+  const value = BigInt(raw || "0");
+  const whole = value / TOKEN_SCALE;
+  const fraction = (value % TOKEN_SCALE)
+    .toString()
+    .padStart(9, "0")
+    .replace(/0+$/, "");
+
+  return `${formatInteger(whole)}${fraction ? `.${fraction}` : ""}`;
+}
+
+function formatSol(lamports) {
+  const value = BigInt(lamports || "0");
+  const whole = value / LAMPORTS_PER_SOL;
+  const fraction = (value % LAMPORTS_PER_SOL)
+    .toString()
+    .padStart(9, "0")
+    .replace(/0+$/, "");
+
+  return `${whole}${fraction ? `.${fraction}` : ""}`;
+}
+
+function getTokenPreview(lamports) {
+  return (lamports * PHASE_TOKENS * TOKEN_SCALE) /
+    (PHASE_SOL * LAMPORTS_PER_SOL);
+}
+
+async function readJson(response) {
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok && response.status !== 202) {
+    throw new Error(data.error || `Server error: ${response.status}`);
+  }
+
+  return data;
+}
 
 export default function Presale({ connection, address }) {
   const [amount, setAmount] = useState("");
-  const [sending, setSending] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [rewarding, setRewarding] = useState(false);
-  const [txLink, setTxLink] = useState("");
+  const [messageType, setMessageType] = useState("info");
+  const [paymentSignature, setPaymentSignature] = useState("");
+  const [payoutSignature, setPayoutSignature] = useState("");
+  const [progress, setProgress] = useState(null);
   const [loadingProgress, setLoadingProgress] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const [soldTokens, setSoldTokens] = useState(0);
 
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:10000";
-  const PRESALE_WALLET = new PublicKey("9atm8Zw3AQ861RQAWWysAL5wLkbLLAwad9ZtFyjimfRi");
-
-  // Obliczanie ile tokenów za podaną kwotę SOL
-  const tokensToReceive = amount ? Math.floor(parseFloat(amount) * TOKENS_PER_SOL) : 0;
-
-  // Formatowanie dużych liczb
-  const formatNumber = (num) => {
-    return new Intl.NumberFormat("en-US").format(num);
-  };
-
-  // --- wysyłka SOL (bez zmian) ---
-  const sendSol = async (lamports) => {
-    if (!address) throw new Error("No wallet connected");
-
-    const senderPublicKey = new PublicKey(address);
-    const { blockhash } = await connection.getLatestBlockhash();
-
-    const transaction = new Transaction({
-      recentBlockhash: blockhash,
-      feePayer: senderPublicKey,
-    }).add(
-      SystemProgram.transfer({
-        fromPubkey: senderPublicKey,
-        toPubkey: PRESALE_WALLET,
-        lamports,
-      })
-    );
-
-    setSending(true);
+  const lamports = useMemo(() => {
     try {
-      const signedTx = await window.solana.signTransaction(transaction);
-      const txid = await connection.sendRawTransaction(signedTx.serialize(), {
-        skipPreflight: false,
-      });
-      await confirmTransactionWithTimeout(connection, txid, 60000);
-      return txid;
-    } finally {
-      setSending(false);
+      if (!amount.trim()) return null;
+      return parseSolToLamports(amount);
+    } catch {
+      return null;
     }
-  };
+  }, [amount]);
 
-  const confirmTransactionWithTimeout = async (connection, txid, timeout = 60000) => {
-    const start = Date.now();
-    while (Date.now() - start < timeout) {
-      const status = await connection.getSignatureStatus(txid, { searchTransactionHistory: true });
-      if (status?.value?.confirmationStatus === "confirmed" || status?.value?.confirmationStatus === "finalized") {
-        return;
-      }
-      await new Promise((r) => setTimeout(r, 2000));
-    }
-    throw new Error("Transaction confirmation timed out.");
-  };
+  const validAmount =
+    lamports !== null && lamports >= MIN_LAMPORTS;
 
-  // --- payout tokenów ---
-  const rewardTokens = async (solAmount) => {
-    if (!address || rewarding) return;
+  const previewTokens = validAmount
+    ? getTokenPreview(lamports)
+    : 0n;
 
-    setRewarding(true);
-    setTxLink("");
+  const soldRaw = BigInt(progress?.soldTokenBaseUnits || "0");
+  const reservedRaw = BigInt(progress?.reservedTokenBaseUnits || "0");
 
+  const soldAndReserved = soldRaw + reservedRaw;
+  const progressPercent = Math.min(
+    100,
+    Number((soldAndReserved * 10_000n) / (PHASE_TOKENS * TOKEN_SCALE)) /
+      100
+  );
+
+  const remainingLamports = progress
+    ? BigInt(progress.remainingLamports || "0")
+    : null;
+
+  const phaseFull =
+    progress !== null && remainingLamports !== null &&
+    remainingLamports <= 0n;
+
+  const fetchProgress = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/api/payoutpresale`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wallet: address, solAmount }),
-      });
+      const response = await fetch(
+        `${API_URL}/api/payoutpresale/progress`,
+        { cache: "no-store" }
+      );
 
-      if (!response.ok) throw new Error(`Server error: ${response.status}`);
-
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (data.success) {
-        const solscanUrl = `https://solscan.io/tx/${data.txid}`;
-        setTxLink(solscanUrl);
-        setMessage(
-          `✅ Presale completed!\nYou received ${formatNumber(data.tokensSent)} $INSTANT tokens.\nView transaction below.`
-        );
-      } else {
-        setMessage("❌ Token reward failed. Contact support if issue persists.");
+        setProgress(data);
       }
-    } catch (err) {
-      console.error("Reward error:", err);
-      setMessage("❌ Error sending tokens. Try again.");
+    } catch (error) {
+      console.error("DakDak presale progress:", error);
     } finally {
-      setTimeout(() => setRewarding(false), 2000);
+      setLoadingProgress(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetchProgress();
+    const interval = setInterval(fetchProgress, 15000);
+    return () => clearInterval(interval);
+  }, [fetchProgress]);
+
+  const setStatus = (text, type = "info") => {
+    setMessage(text);
+    setMessageType(type);
   };
 
-  // --- handle buy ---
-  const handlePresale = async () => {
+  const handleBuy = async () => {
+    if (busy) return;
+
     if (!address) {
-      setMessage("Please connect your wallet.");
+      setStatus("Connect your Phantom wallet to join the presale.", "error");
       return;
     }
 
-    const solAmount = parseFloat(amount);
-    if (isNaN(solAmount) || solAmount <= 0) {
-      setMessage("Enter a valid SOL amount.");
+    if (!connection) {
+      setStatus("Wallet connection is not ready. Please refresh the page.", "error");
       return;
     }
+
+    if (!validAmount) {
+      setStatus("Enter at least 0.001 SOL. Maximum precision: 9 decimal places.", "error");
+      return;
+    }
+
+    if (phaseFull) {
+      setStatus("Phase 1 is sold out.", "error");
+      return;
+    }
+
+    if (remainingLamports !== null && lamports > remainingLamports) {
+      setStatus(
+        `Only ${formatSol(remainingLamports)} SOL remains available, including active reservations.`,
+        "error"
+      );
+      return;
+    }
+
+    const provider = window.phantom?.solana || window.solana;
+
+    if (!provider?.signTransaction) {
+      setStatus("Phantom wallet was not detected. Please open this page in a supported browser.", "error");
+      return;
+    }
+
+    let reservationId = null;
+    let sentSignature = "";
+
+    setBusy(true);
+    setPaymentSignature("");
+    setPayoutSignature("");
+    setStatus("Step 1 of 3 — Reserving your DAKDAK allocation...", "info");
 
     try {
-      setMessage("⏳ Sending SOL to presale...");
-      setTxLink("");
+      const buyer = new PublicKey(address);
 
-      const lamports = solAmount * 1_000_000_000;
-      const txid = await sendSol(lamports);
+      // STEP 1: Reserve tokens in Neon before payment.
+      const reserveResponse = await fetch(
+        `${API_URL}/api/payoutpresale/reserve`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            wallet: buyer.toBase58(),
+            lamports: lamports.toString(),
+          }),
+        }
+      );
 
-      setMessage(`✅ SOL sent! Tx: ${txid.slice(0, 8)}...\n⏳ Sending your $INSTANT tokens...`);
-      await rewardTokens(solAmount);
-    } catch (err) {
-      console.error("Presale error:", err);
-      setMessage("❌ Transaction failed. Check your balance and try again.");
+      const reservation = await readJson(reserveResponse);
+
+      if (!reservation.success || !reservation.reservationId) {
+        throw new Error(reservation.error || "Could not reserve your allocation.");
+      }
+
+      reservationId = reservation.reservationId;
+
+      setStatus("Step 2 of 3 — Confirm the SOL payment in Phantom.", "info");
+
+      // STEP 2: Build and send exact SOL amount to Treasury.
+      const { blockhash, lastValidBlockHeight } =
+        await connection.getLatestBlockhash("confirmed");
+
+      const transaction = new Transaction({
+        feePayer: buyer,
+        recentBlockhash: blockhash,
+      }).add(
+        SystemProgram.transfer({
+          fromPubkey: buyer,
+          toPubkey: new PublicKey(TREASURY_ADDRESS),
+          lamports: Number(lamports),
+        })
+      );
+
+      const signedTransaction = await provider.signTransaction(transaction);
+
+      sentSignature = await connection.sendRawTransaction(
+        signedTransaction.serialize(),
+        { skipPreflight: false, maxRetries: 5 }
+      );
+
+      setPaymentSignature(sentSignature);
+
+      setStatus(
+        "SOL transaction submitted. Waiting for final confirmation...",
+        "info"
+      );
+
+      const confirmation = await connection.confirmTransaction(
+        {
+          signature: sentSignature,
+          blockhash,
+          lastValidBlockHeight,
+        },
+        "finalized"
+      );
+
+      if (confirmation.value.err) {
+        throw new Error(
+          "The SOL transaction failed on-chain. Check your wallet before trying again."
+        );
+      }
+
+      // STEP 3: Backend verifies the real on-chain payment and pays tokens.
+      setStatus(
+        "Step 3 of 3 — Payment confirmed. Verifying your purchase and sending DAKDAK...",
+        "info"
+      );
+
+      const confirmResponse = await fetch(
+        `${API_URL}/api/payoutpresale/confirm`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            reservationId,
+            wallet: buyer.toBase58(),
+            signature: sentSignature,
+          }),
+        }
+      );
+
+      const result = await readJson(confirmResponse);
+
+      if (result.payoutSignature) {
+        setPayoutSignature(result.payoutSignature);
+      }
+
+      if (result.status === "paid") {
+        setStatus(
+          `Purchase complete! ${formatTokenAmount(previewTokens)} DAKDAK has been sent to your wallet.`,
+          "success"
+        );
+      } else if (
+        result.status === "payout_pending" ||
+        result.status === "payment_pending"
+      ) {
+        setStatus(
+          "Your payment was submitted. Token delivery is being confirmed. Do not send SOL again. You can check the transaction links below.",
+          "pending"
+        );
+      } else {
+        setStatus(
+          result.error || "Payment received, but token delivery needs checking. Do not pay again.",
+          "pending"
+        );
+      }
+
+      await fetchProgress();
+    } catch (error) {
+      console.error("DakDak purchase:", error);
+
+      if (sentSignature) {
+        setStatus(
+          `Your SOL transaction was submitted (${sentSignature.slice(0, 10)}...). Do NOT send SOL again. If token delivery has not completed, contact support with your transaction signature. Error: ${error.message}`,
+          "pending"
+        );
+      } else {
+        setStatus(error.message || "Purchase could not be completed.", "error");
+      }
+
+      await fetchProgress();
+    } finally {
+      setBusy(false);
     }
   };
 
-  // --- progress fazy 1 ---
-  useEffect(() => {
-    const fetchProgress = async () => {
-      setLoadingProgress(true);
-
-      try {
-        const bossWallet = new PublicKey("GvsBqGfzrbE4j4hkbUCppJPfMfejWwpJzkGD8UuQcRZr");
-        const mint = new PublicKey("DWPLeuggJtGAJ4dGLXnH94653f1xGE1Nf9TVyyiR5U35");
-
-        const tokenAccounts = await publicConnection.getTokenAccountsByOwner(bossWallet, {
-          mint: mint,
-          programId: TOKEN_2022_PROGRAM_ID,
-        });
-
-        let remainingBalance = 0;
-
-        if (tokenAccounts.value.length > 0) {
-          for (const acc of tokenAccounts.value) {
-            const accountInfo = await publicConnection.getTokenAccountBalance(
-              acc.pubkey,
-              "confirmed",
-              TOKEN_2022_PROGRAM_ID
-            );
-            remainingBalance += parseFloat(accountInfo.value.uiAmount || 0);
-          }
-          console.log("Saldo BOSS (z wszystkich ATA):", remainingBalance);
-        } else {
-          console.warn("Brak ATA dla $INSTANT na portfelu BOSS – saldo = 0");
-          remainingBalance = 0;
-        }
-
-        const sold = PHASE_1_TOTAL_TOKENS - remainingBalance;
-
-        setSoldTokens(Math.max(0, sold));
-        const percent = (sold / PHASE_1_TOTAL_TOKENS) * 100;
-        setProgress(Math.min(100, percent));
-      } catch (error) {
-        console.error("Błąd pobierania progress presale:", error);
-        setSoldTokens(0);
-        setProgress(0);
-      } finally {
-        setLoadingProgress(false);
-      }
-    };
-
-    fetchProgress();
-    const interval = setInterval(fetchProgress, 20000); // co 20 sekund
-
-    return () => clearInterval(interval);
-  }, []); // pusta tablica – działa zawsze
-
   return (
-    <div className="presale-container">
-      <h2 className="presale-main-title">Presale Phase 1</h2>
+    <main className="dakdak-presale">
+      <div className="dakdak-bg-glow dakdak-bg-glow-one" />
+      <div className="dakdak-bg-glow dakdak-bg-glow-two" />
 
-      <div className="presale-header">
-  <div className="presale-header-section presale-logo-section">
-    <img
-      src="https://scarlet-cheap-marsupial-682.mypinata.cloud/ipfs/bafybeiaw3fxz3zhsmwpdsl2gxwc2a6sikj6aci4bpzrwdxi5bhsltadwvi"
-      alt="$INSTANT Logo"
-      className="presale-token-logo"
-    />
-    <div>
-      <h3 className="presale-header-title">INSTANT</h3>
-      <p className="presale-header-subtitle">Q1 2026</p>
-    </div>
-  </div>
+      <section className="dakdak-shell">
+        <header className="dakdak-topbar">
+          <a className="dakdak-brand" href="#dakdak-presale">
+            <img src={TOKEN_LOGO} alt="DakDak logo" />
+            <span>DAK<span>DAK</span></span>
+          </a>
 
-  <div className="presale-header-section presale-logo-section">
-    <div className="presale-token-placeholder">?</div>
-    <div>
-      <h3 className="presale-header-title">X</h3>
-      <p className="presale-header-subtitle">Q2 2026</p>
-    </div>
-  </div>
+          <div className="dakdak-live">
+            <span className="dakdak-live-dot" />
+            PRESALE PHASE 1
+          </div>
+        </header>
 
-  <div className="presale-header-section presale-logo-section">
-    <div className="presale-token-placeholder">?</div>
-    <div>
-      <h3 className="presale-header-title">X</h3>
-      <p className="presale-header-subtitle">Q3 2026</p>
-    </div>
-  </div>
-</div>
+        <section className="dakdak-hero" id="dakdak-presale">
+          <div className="dakdak-hero-copy">
+            <div className="dakdak-eyebrow">
+              <span>THE NEXT BIG THING</span>
+              <span className="dakdak-eyebrow-line" />
+              SOLANA TOKEN-2022
+            </div>
 
-      <div className="presale-price-info">
-        <p>
-          <strong>Price:</strong> 1 SOL = {formatNumber(TOKENS_PER_SOL)} $INSTANT
-        </p>
-        {amount && tokensToReceive > 0 && (
-          <p className="presale-receive-preview">
-            You will receive: <strong>{formatNumber(tokensToReceive)} $INSTANT</strong>
-          </p>
-        )}
-      </div>
+            <h1>
+              MAKE WAY.
+              <br />
+              <span>DAKDAK</span>
+              <br />
+              IS HERE.
+            </h1>
 
-      <input
-        type="number"
-        step="0.0001"
-        min="0.001"
-        placeholder="Enter SOL amount (min. 0.001)"
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        className="presale-input"
-      />
+            <p className="dakdak-hero-description">
+              Get in early. Join the community. Be part of the DakDak journey.
+            </p>
 
-      <div className="presale-buy-wrapper">
-        <button
-          onClick={handlePresale}
-          disabled={sending || rewarding || !amount}
-          className="presale-buy"
-        >
-          {sending ? "Sending SOL..." : rewarding ? "Sending Tokens..." : "Buy $INSTANT Now"}
-        </button>
-      </div>
+            <div className="dakdak-hero-tags">
+              <span>Built on Solana</span>
+              <span>Phase 1</span>
+              <span>9 Decimals</span>
+            </div>
+          </div>
 
-      {message && <p className="presale-message">{message}</p>}
-      {txLink && (
-        <a href={txLink} target="_blank" rel="noopener noreferrer" className="presale-tx-link">
-          View Transaction on Solscan
-        </a>
-      )}
+          <div className="dakdak-mascot-wrap">
+            <div className="dakdak-mascot-ring" />
+            <div className="dakdak-mascot-halo" />
+            <img
+              src={TOKEN_LOGO}
+              alt="DakDak token"
+              className="dakdak-mascot"
+            />
+            <div className="dakdak-float-label dakdak-float-one">QUACK!</div>
+            <div className="dakdak-float-label dakdak-float-two">DAKDAK</div>
+          </div>
+        </section>
 
-      <div className="presale-phase-info">
-        <h4 className="presale-phase-title">Phase 1 – Active</h4>
-        <p className="presale-phase-details">
-          Target: {formatNumber(PHASE_1_TOTAL_TOKENS)} $INSTANT for {PHASE_1_TARGET_SOL} SOL
-          <br />
-          Sold: {loadingProgress ? "Loading..." : formatNumber(soldTokens)} / {formatNumber(PHASE_1_TOTAL_TOKENS)} tokens
-        </p>
-      </div>
+        <section className="dakdak-sale-card">
+          <div className="dakdak-sale-heading">
+            <div>
+              <span className="dakdak-section-kicker">EARLY ACCESS</span>
+              <h2>PHASE 01 <span>— THE FIRST WAVE</span></h2>
+            </div>
+            <div className="dakdak-phase-status">
+              <span className="dakdak-live-dot" />
+              {phaseFull ? "SOLD OUT" : "ACTIVE"}
+            </div>
+          </div>
 
-      <div className="presale-progress-wrapper">
-        <div className="presale-progress-label">Presale Progress</div>
-        <div className="presale-progress-bar">
-          <div className="presale-progress-fill" style={{ width: `${progress}%` }}></div>
-        </div>
-        <div className="presale-progress-text">
-          {loadingProgress ? "LOADING %" : `${progress.toFixed(2)}% Complete`}
-        </div>
-      </div>
+          <div className="dakdak-progress-info">
+            <div>
+              <span>PHASE PROGRESS</span>
+              <strong>{loadingProgress ? "Loading..." : `${progressPercent.toFixed(2)}%`}</strong>
+            </div>
+            <div className="dakdak-progress-track">
+              <div
+                className="dakdak-progress-value"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <div className="dakdak-progress-bottom">
+              <span>
+                {loadingProgress
+                  ? "Fetching live data..."
+                  : `${formatTokenAmount(soldRaw)} DAKDAK sold`}
+              </span>
+              <span>100,000,000 DAKDAK</span>
+            </div>
+            <div className="dakdak-reserved-note">
+              Includes active reservations to prevent overselling.
+            </div>
+          </div>
 
-      <div className="presale-footer-info">
-        Total Supply: 1,000,000,000 $INSTANT • Phase 1 Active
-      </div>
-    </div>
+          <div className="dakdak-stats">
+            <div className="dakdak-stat">
+              <span>PHASE TARGET</span>
+              <strong>85 SOL</strong>
+            </div>
+            <div className="dakdak-stat">
+              <span>TOKEN ALLOCATION</span>
+              <strong>100M</strong>
+            </div>
+            <div className="dakdak-stat">
+              <span>TOTAL SUPPLY</span>
+              <strong>1 BILLION</strong>
+            </div>
+          </div>
+
+          <div className="dakdak-divider" />
+
+          <div className="dakdak-buy-layout">
+            <div className="dakdak-buy-intro">
+              <span className="dakdak-section-kicker">DON'T MISS OUT</span>
+              <h2>GET YOUR<br /><span>DAKDAK.</span></h2>
+              <p>
+                Enter your SOL amount and see exactly how many DAKDAK tokens
+                you will receive.
+              </p>
+
+              <div className="dakdak-rate">
+                <span>PHASE 1 RATE</span>
+                <strong>1 SOL = 1,176,470.588235294 DAKDAK</strong>
+              </div>
+            </div>
+
+            <div className="dakdak-buy-panel">
+              <label htmlFor="dakdak-amount">YOU PAY</label>
+
+              <div className="dakdak-amount-input">
+                <input
+                  id="dakdak-amount"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0.00"
+                  value={amount}
+                  disabled={busy || phaseFull}
+                  onChange={(event) => {
+                    setAmount(event.target.value.replace(",", "."));
+                    setMessage("");
+                  }}
+                />
+                <span>SOL</span>
+              </div>
+
+              <div className="dakdak-minimum">
+                Minimum purchase: 0.001 SOL
+              </div>
+
+              <div className="dakdak-receive">
+                <div>
+                  <span>YOU RECEIVE</span>
+                  <strong>
+                    {validAmount
+                      ? formatTokenAmount(previewTokens)
+                      : "0"}
+                  </strong>
+                </div>
+                <span className="dakdak-token-symbol">DAKDAK</span>
+              </div>
+
+              {phaseFull && (
+                <div className="dakdak-inline-warning">
+                  Phase 1 is sold out.
+                </div>
+              )}
+
+              <button
+                type="button"
+                className={`dakdak-buy-button ${busy ? "is-busy" : ""}`}
+                onClick={handleBuy}
+                disabled={busy || phaseFull}
+              >
+                <span className="dakdak-button-shine" />
+                <span className="dakdak-button-content">
+                  {busy ? (
+                    <>
+                      <span className="dakdak-spinner" />
+                      PROCESSING...
+                    </>
+                  ) : (
+                    <>
+                      BUY NOW <span className="dakdak-button-arrow">↗</span>
+                    </>
+                  )}
+                </span>
+              </button>
+
+              <div className="dakdak-secure-note">
+                <span>◆</span>
+                Secure on-chain payment via Phantom
+              </div>
+
+              {message && (
+                <div
+                  className={`dakdak-message dakdak-message-${messageType}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {message}
+                </div>
+              )}
+
+              {paymentSignature && (
+                <a
+                  className="dakdak-transaction-link"
+                  href={`https://solscan.io/tx/${paymentSignature}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View SOL payment on Solscan ↗
+                </a>
+              )}
+
+              {payoutSignature && (
+                <a
+                  className="dakdak-transaction-link"
+                  href={`https://solscan.io/tx/${payoutSignature}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View DAKDAK delivery on Solscan ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="dakdak-how">
+          <div className="dakdak-how-heading">
+            <span className="dakdak-section-kicker">SIMPLE. TRANSPARENT. ON-CHAIN.</span>
+            <h2>HOW TO <span>JOIN</span></h2>
+          </div>
+
+          <div className="dakdak-steps">
+            <article className="dakdak-step">
+              <span className="dakdak-step-number">01</span>
+              <div className="dakdak-step-icon">◈</div>
+              <h3>CONNECT</h3>
+              <p>Connect your Phantom wallet to the presale.</p>
+            </article>
+            <article className="dakdak-step">
+              <span className="dakdak-step-number">02</span>
+              <div className="dakdak-step-icon">↗</div>
+              <h3>BUY</h3>
+              <p>Choose your SOL amount and approve the payment.</p>
+            </article>
+            <article className="dakdak-step">
+              <span className="dakdak-step-number">03</span>
+              <div className="dakdak-step-icon">✓</div>
+              <h3>RECEIVE</h3>
+              <p>Your DAKDAK tokens are sent to your wallet after verification.</p>
+            </article>
+          </div>
+        </section>
+
+        <footer className="dakdak-footer">
+          <div className="dakdak-footer-brand">
+            <img src={TOKEN_LOGO} alt="" />
+            <strong>DAKDAK</strong>
+          </div>
+          <span>POWERED BY SOLANA</span>
+          <span>PHASE 1 · 2026</span>
+        </footer>
+      </section>
+    </main>
   );
 }

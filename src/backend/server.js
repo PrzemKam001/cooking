@@ -21,6 +21,8 @@ import {
   getMint,
   TOKEN_2022_PROGRAM_ID,
 } from "@solana/spl-token";
+import { initPresaleDb } from "./db.js";
+
 
 // ================== KONFIGURACJA ==================
 const app = express();
@@ -382,6 +384,13 @@ app.post('/api/unlock-coin', (req, res) => {
 export { keypair, rankingDb };
 
 // ================== START SERWERA ==================
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-});
+initPresaleDb()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Serwer działa na porcie ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Błąd inicjalizacji Neon:", error);
+    process.exit(1);
+  });
