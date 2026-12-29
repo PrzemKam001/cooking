@@ -21,7 +21,7 @@ import {
   getMint,
   TOKEN_2022_PROGRAM_ID,
 } from "@solana/spl-token";
-import { initPresaleDb } from "./db.js";
+import { initPresaleDb, pool } from "./db.js";
 import communityRouter from './routes/community.js';
 
 
@@ -66,17 +66,6 @@ const rankingDb = new sqlite3.Database(RANKING_DB_PATH, (err) => {
   }
 });
 
-const investorsDb = new sqlite3.Database(RANKING_DB_PATH, (err) => {  // używamy tej samej bazy co ranking
-  if (err) console.error('Błąd investors:', err);
-});
-
-investorsDb.run(`
-  CREATE TABLE IF NOT EXISTS investors (
-    walletAddress TEXT PRIMARY KEY,
-    joinedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-  )
-`, () => console.log('✅ Tabela investors gotowa'));
-
 // Backup przy starcie
 const backupPath = path.resolve('./ranking-backup.db');
 if (fs.existsSync(RANKING_DB_PATH)) {
@@ -112,38 +101,71 @@ app.use(cors({
 app.use(express.json());
 
 
-// ====================== INVESTORS API (SQLite) ======================
+ // ====================== INVESTORS API (NEON) ======================
 
-app.get('/api/investors/count', (req, res) => {
-  investorsDb.get('SELECT COUNT(*) as total FROM investors', (err, row) => {
-    if (err) {
-      console.error(err);
-      return res.json({ total: 0 });
-    }
-    res.json({ total: row.total });
-  });
-});
+app.get('/api/investors/count', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT COUNT(*) AS total
+      FROM registered_wallets
+    `);
 
-app.post('/api/investors/register', (req, res) => {
-  const { walletAddress } = req.body;
+    res.json({
+      total: Number(result.rows[0].total)
+    });
+  } catch (err) {
+    console.error('Błąd pobierania liczby inwestorów:', err.message);
 
-  if (!walletAddress || walletAddress.length < 32) {
-    return res.status(400).json({ error: 'Niepoprawny adres' });
+    res.status(500).json({
+      error: 'Błąd pobierania licznika'
+    });
   }
-
-  investorsDb.run(
-    'INSERT OR IGNORE INTO investors (walletAddress) VALUES (?)',
-    [walletAddress.toLowerCase()],
-    function (err) {
-      if (err) {
-        console.error(err);
-        return res.status(500).json({ error: 'Błąd bazy' });
-      }
-      const wasNew = this.changes > 0;
-      res.json({ success: true, wasNew });
-    }
-  );
 });
+
+app.post('/api/investors/register', async (req, res) => {
+  try {
+    const { walletAddress } = req.body || {};
+
+    if (typeof walletAddress !== 'string') {
+      return res.status(400).json({
+        error: 'Niepoprawny adres'
+      });
+    }
+
+    let canonicalAddress;
+
+    try {
+      canonicalAddress = new PublicKey(walletAddress).toBase58();
+    } catch {
+      return res.status(400).json({
+        error: 'Niepoprawny adres Solana'
+      });
+    }
+
+    const result = await pool.query(
+      `
+        INSERT INTO registered_wallets (wallet_address)
+        VALUES ($1)
+        ON CONFLICT (wallet_address) DO NOTHING
+        RETURNING wallet_address
+      `,
+      [canonicalAddress]
+    );
+
+    res.json({
+      success: true,
+      wasNew: result.rowCount > 0
+    });
+
+  } catch (err) {
+    console.error('Błąd rejestracji portfela:', err.message);
+
+    res.status(500).json({
+      error: 'Błąd zapisu portfela'
+    });
+  }
+});
+
 
 app.use('/api/payoutpresale', payoutPresaleRouter);
 app.use('/api/payoutslot', payoutRouter);

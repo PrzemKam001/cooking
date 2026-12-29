@@ -1,5 +1,7 @@
+
 import dotenv from "dotenv";
 dotenv.config();
+
 import pg from "pg";
 
 const { Pool } = pg;
@@ -90,12 +92,20 @@ export async function initPresaleDb() {
       ADD COLUMN IF NOT EXISTS failure_reason TEXT;
     `);
 
+    // Licznik zarejestrowanych portfeli
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS registered_wallets (
+        wallet_address TEXT PRIMARY KEY,
+        joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
     await client.query("COMMIT");
 
-    console.log("Neon: tabele presale są gotowe.");
+    console.log("Neon: tabele presale i registered_wallets są gotowe.");
   } catch (err) {
     await client.query("ROLLBACK");
-    console.error("Błąd inicjalizacji bazy presale:", err.message);
+    console.error("Błąd inicjalizacji bazy Neon:", err.message);
     throw err;
   } finally {
     client.release();
