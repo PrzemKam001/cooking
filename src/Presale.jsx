@@ -23,10 +23,11 @@ function parseSolToLamports(value) {
   const normalized = String(value).trim().replace(",", ".");
 
   if (!/^\d+(\.\d{1,9})?$/.test(normalized)) {
-    throw new Error("Enter a valid SOL amount (up to 9 decimal places).");
+    throw new Error("Enter a valid SOL amount with up to 9 decimal places.");
   }
 
   const [whole, fraction = ""] = normalized.split(".");
+
   return (
     BigInt(whole) * LAMPORTS_PER_SOL +
     BigInt((fraction + "000000000").slice(0, 9))
@@ -60,8 +61,10 @@ function formatSol(lamports) {
 }
 
 function getTokenPreview(lamports) {
-  return (lamports * PHASE_TOKENS * TOKEN_SCALE) /
-    (PHASE_SOL * LAMPORTS_PER_SOL);
+  return (
+    (lamports * PHASE_TOKENS * TOKEN_SCALE) /
+    (PHASE_SOL * LAMPORTS_PER_SOL)
+  );
 }
 
 async function readJson(response) {
@@ -79,10 +82,13 @@ export default function Presale({ connection, address }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
+
   const [paymentSignature, setPaymentSignature] = useState("");
   const [payoutSignature, setPayoutSignature] = useState("");
+
   const [progress, setProgress] = useState(null);
   const [loadingProgress, setLoadingProgress] = useState(true);
+  const [progressError, setProgressError] = useState(false);
 
   const lamports = useMemo(() => {
     try {
@@ -104,10 +110,13 @@ export default function Presale({ connection, address }) {
   const reservedRaw = BigInt(progress?.reservedTokenBaseUnits || "0");
 
   const soldAndReserved = soldRaw + reservedRaw;
+
   const progressPercent = Math.min(
     100,
-    Number((soldAndReserved * 10_000n) / (PHASE_TOKENS * TOKEN_SCALE)) /
-      100
+    Number(
+      (soldAndReserved * 10_000n) /
+      (PHASE_TOKENS * TOKEN_SCALE)
+    ) / 100
   );
 
   const remainingLamports = progress
@@ -115,7 +124,8 @@ export default function Presale({ connection, address }) {
     : null;
 
   const phaseFull =
-    progress !== null && remainingLamports !== null &&
+    progress !== null &&
+    remainingLamports !== null &&
     remainingLamports <= 0n;
 
   const fetchProgress = useCallback(async () => {
@@ -127,11 +137,15 @@ export default function Presale({ connection, address }) {
 
       const data = await readJson(response);
 
-      if (data.success) {
-        setProgress(data);
+      if (!data.success) {
+        throw new Error(data.error || "Could not load presale progress.");
       }
+
+      setProgress(data);
+      setProgressError(false);
     } catch (error) {
       console.error("DakDak presale progress:", error);
+      setProgressError(true);
     } finally {
       setLoadingProgress(false);
     }
@@ -139,7 +153,9 @@ export default function Presale({ connection, address }) {
 
   useEffect(() => {
     fetchProgress();
+
     const interval = setInterval(fetchProgress, 15000);
+
     return () => clearInterval(interval);
   }, [fetchProgress]);
 
@@ -157,12 +173,23 @@ export default function Presale({ connection, address }) {
     }
 
     if (!connection) {
-      setStatus("Wallet connection is not ready. Please refresh the page.", "error");
+      setStatus("Wallet connection is not ready. Please try again.", "error");
+      return;
+    }
+
+    if (loadingProgress || progressError || !progress) {
+      setStatus(
+        "Presale availability is currently unavailable. Please try again shortly.",
+        "error"
+      );
       return;
     }
 
     if (!validAmount) {
-      setStatus("Enter at least 0.001 SOL. Maximum precision: 9 decimal places.", "error");
+      setStatus(
+        "Enter at least 0.001 SOL. Maximum precision: 9 decimal places.",
+        "error"
+      );
       return;
     }
 
@@ -182,7 +209,10 @@ export default function Presale({ connection, address }) {
     const provider = window.phantom?.solana || window.solana;
 
     if (!provider?.signTransaction) {
-      setStatus("Phantom wallet was not detected. Please open this page in a supported browser.", "error");
+      setStatus(
+        "Phantom wallet was not detected. Open this page in a supported browser.",
+        "error"
+      );
       return;
     }
 
@@ -192,12 +222,14 @@ export default function Presale({ connection, address }) {
     setBusy(true);
     setPaymentSignature("");
     setPayoutSignature("");
+
     setStatus("Step 1 of 3 — Reserving your DAKDAK allocation...", "info");
 
     try {
       const buyer = new PublicKey(address);
+      const treasury = new PublicKey(TREASURY_ADDRESS);
 
-      // STEP 1: Reserve tokens in Neon before payment.
+      // STEP 1 — Reserve allocation in the backend.
       const reserveResponse = await fetch(
         `${API_URL}/api/payoutpresale/reserve`,
         {
@@ -213,16 +245,20 @@ export default function Presale({ connection, address }) {
       const reservation = await readJson(reserveResponse);
 
       if (!reservation.success || !reservation.reservationId) {
-        throw new Error(reservation.error || "Could not reserve your allocation.");
+        throw new Error(
+          reservation.error || "Could not reserve your allocation."
+        );
       }
 
       reservationId = reservation.reservationId;
 
       setStatus("Step 2 of 3 — Confirm the SOL payment in Phantom.", "info");
 
-      // STEP 2: Build and send exact SOL amount to Treasury.
-      const { blockhash, lastValidBlockHeight } =
-        await connection.getLatestBlockhash("confirmed");
+      // STEP 2 — Send SOL to the presale Treasury.
+      const {
+        blockhash,
+        lastValidBlockHeight
+      } = await connection.getLatestBlockhash("confirmed");
 
       const transaction = new Transaction({
         feePayer: buyer,
@@ -230,7 +266,7 @@ export default function Presale({ connection, address }) {
       }).add(
         SystemProgram.transfer({
           fromPubkey: buyer,
-          toPubkey: new PublicKey(TREASURY_ADDRESS),
+          toPubkey: treasury,
           lamports: Number(lamports),
         })
       );
@@ -239,7 +275,10 @@ export default function Presale({ connection, address }) {
 
       sentSignature = await connection.sendRawTransaction(
         signedTransaction.serialize(),
-        { skipPreflight: false, maxRetries: 5 }
+        {
+          skipPreflight: false,
+          maxRetries: 5,
+        }
       );
 
       setPaymentSignature(sentSignature);
@@ -264,7 +303,7 @@ export default function Presale({ connection, address }) {
         );
       }
 
-      // STEP 3: Backend verifies the real on-chain payment and pays tokens.
+      // STEP 3 — Backend verifies payment and sends DAKDAK.
       setStatus(
         "Step 3 of 3 — Payment confirmed. Verifying your purchase and sending DAKDAK...",
         "info"
@@ -294,17 +333,9 @@ export default function Presale({ connection, address }) {
           `Purchase complete! ${formatTokenAmount(previewTokens)} DAKDAK has been sent to your wallet.`,
           "success"
         );
-      } else if (
-        result.status === "payout_pending" ||
-        result.status === "payment_pending"
-      ) {
-        setStatus(
-          "Your payment was submitted. Token delivery is being confirmed. Do not send SOL again. You can check the transaction links below.",
-          "pending"
-        );
       } else {
         setStatus(
-          result.error || "Payment received, but token delivery needs checking. Do not pay again.",
+          "Your payment was submitted. Token delivery is being confirmed. Do not send SOL again.",
           "pending"
         );
       }
@@ -315,11 +346,14 @@ export default function Presale({ connection, address }) {
 
       if (sentSignature) {
         setStatus(
-          `Your SOL transaction was submitted (${sentSignature.slice(0, 10)}...). Do NOT send SOL again. If token delivery has not completed, contact support with your transaction signature. Error: ${error.message}`,
+          `Your SOL transaction was submitted (${sentSignature.slice(0, 10)}...). Do NOT send SOL again. Contact support with your transaction signature if delivery has not completed.`,
           "pending"
         );
       } else {
-        setStatus(error.message || "Purchase could not be completed.", "error");
+        setStatus(
+          error.message || "Purchase could not be completed.",
+          "error"
+        );
       }
 
       await fetchProgress();
@@ -328,12 +362,20 @@ export default function Presale({ connection, address }) {
     }
   };
 
+  const purchaseDisabled =
+    busy ||
+    phaseFull ||
+    loadingProgress ||
+    progressError ||
+    !progress;
+
   return (
     <main className="dakdak-presale">
       <div className="dakdak-bg-glow dakdak-bg-glow-one" />
       <div className="dakdak-bg-glow dakdak-bg-glow-two" />
 
       <section className="dakdak-shell">
+
         <header className="dakdak-topbar">
           <a className="dakdak-brand" href="#dakdak-presale">
             <img src={TOKEN_LOGO} alt="DakDak logo" />
@@ -376,13 +418,20 @@ export default function Presale({ connection, address }) {
           <div className="dakdak-mascot-wrap">
             <div className="dakdak-mascot-ring" />
             <div className="dakdak-mascot-halo" />
+
             <img
               src={TOKEN_LOGO}
               alt="DakDak token"
               className="dakdak-mascot"
             />
-            <div className="dakdak-float-label dakdak-float-one">QUACK!</div>
-            <div className="dakdak-float-label dakdak-float-two">DAKDAK</div>
+
+            <div className="dakdak-float-label dakdak-float-one">
+              QUACK!
+            </div>
+
+            <div className="dakdak-float-label dakdak-float-two">
+              DAKDAK
+            </div>
           </div>
         </section>
 
@@ -392,6 +441,7 @@ export default function Presale({ connection, address }) {
               <span className="dakdak-section-kicker">EARLY ACCESS</span>
               <h2>PHASE 01 <span>— THE FIRST WAVE</span></h2>
             </div>
+
             <div className="dakdak-phase-status">
               <span className="dakdak-live-dot" />
               {phaseFull ? "SOLD OUT" : "ACTIVE"}
@@ -399,24 +449,42 @@ export default function Presale({ connection, address }) {
           </div>
 
           <div className="dakdak-progress-info">
-            <div>
+            <div className="dakdak-progress-heading">
               <span>PHASE PROGRESS</span>
-              <strong>{loadingProgress ? "Loading..." : `${progressPercent.toFixed(2)}%`}</strong>
+              <strong>
+                {loadingProgress
+                  ? "Loading..."
+                  : progressError
+                    ? "Unavailable"
+                    : `${progressPercent.toFixed(2)}%`}
+              </strong>
             </div>
-            <div className="dakdak-progress-track">
+
+            <div
+              className="dakdak-progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow={progressPercent}
+            >
               <div
                 className="dakdak-progress-value"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
+
             <div className="dakdak-progress-bottom">
               <span>
                 {loadingProgress
                   ? "Fetching live data..."
-                  : `${formatTokenAmount(soldRaw)} DAKDAK sold`}
+                  : progressError
+                    ? "Could not load presale data"
+                    : `${formatTokenAmount(soldRaw)} DAKDAK sold`}
               </span>
+
               <span>100,000,000 DAKDAK</span>
             </div>
+
             <div className="dakdak-reserved-note">
               Includes active reservations to prevent overselling.
             </div>
@@ -427,10 +495,12 @@ export default function Presale({ connection, address }) {
               <span>PHASE TARGET</span>
               <strong>85 SOL</strong>
             </div>
+
             <div className="dakdak-stat">
               <span>TOKEN ALLOCATION</span>
               <strong>100M</strong>
             </div>
+
             <div className="dakdak-stat">
               <span>TOTAL SUPPLY</span>
               <strong>1 BILLION</strong>
@@ -442,7 +512,13 @@ export default function Presale({ connection, address }) {
           <div className="dakdak-buy-layout">
             <div className="dakdak-buy-intro">
               <span className="dakdak-section-kicker">DON'T MISS OUT</span>
-              <h2>GET YOUR<br /><span>DAKDAK.</span></h2>
+
+              <h2>
+                GET YOUR
+                <br />
+                <span>DAKDAK.</span>
+              </h2>
+
               <p>
                 Enter your SOL amount and see exactly how many DAKDAK tokens
                 you will receive.
@@ -471,6 +547,7 @@ export default function Presale({ connection, address }) {
                     setMessage("");
                   }}
                 />
+
                 <span>SOL</span>
               </div>
 
@@ -487,6 +564,7 @@ export default function Presale({ connection, address }) {
                       : "0"}
                   </strong>
                 </div>
+
                 <span className="dakdak-token-symbol">DAKDAK</span>
               </div>
 
@@ -496,13 +574,20 @@ export default function Presale({ connection, address }) {
                 </div>
               )}
 
+              {progressError && (
+                <div className="dakdak-inline-warning">
+                  Presale data is temporarily unavailable.
+                </div>
+              )}
+
               <button
                 type="button"
                 className={`dakdak-buy-button ${busy ? "is-busy" : ""}`}
                 onClick={handleBuy}
-                disabled={busy || phaseFull}
+                disabled={purchaseDisabled}
               >
                 <span className="dakdak-button-shine" />
+
                 <span className="dakdak-button-content">
                   {busy ? (
                     <>
@@ -511,7 +596,8 @@ export default function Presale({ connection, address }) {
                     </>
                   ) : (
                     <>
-                      BUY NOW <span className="dakdak-button-arrow">↗</span>
+                      BUY NOW
+                      <span className="dakdak-button-arrow">↗</span>
                     </>
                   )}
                 </span>
@@ -537,7 +623,7 @@ export default function Presale({ connection, address }) {
                   className="dakdak-transaction-link"
                   href={`https://solscan.io/tx/${paymentSignature}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
                   View SOL payment on Solscan ↗
                 </a>
@@ -548,7 +634,7 @@ export default function Presale({ connection, address }) {
                   className="dakdak-transaction-link"
                   href={`https://solscan.io/tx/${payoutSignature}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
                   View DAKDAK delivery on Solscan ↗
                 </a>
@@ -559,8 +645,13 @@ export default function Presale({ connection, address }) {
 
         <section className="dakdak-how">
           <div className="dakdak-how-heading">
-            <span className="dakdak-section-kicker">SIMPLE. TRANSPARENT. ON-CHAIN.</span>
-            <h2>HOW TO <span>JOIN</span></h2>
+            <span className="dakdak-section-kicker">
+              SIMPLE. TRANSPARENT. ON-CHAIN.
+            </span>
+
+            <h2>
+              HOW TO <span>JOIN</span>
+            </h2>
           </div>
 
           <div className="dakdak-steps">
@@ -570,17 +661,19 @@ export default function Presale({ connection, address }) {
               <h3>CONNECT</h3>
               <p>Connect your Phantom wallet to the presale.</p>
             </article>
+
             <article className="dakdak-step">
               <span className="dakdak-step-number">02</span>
               <div className="dakdak-step-icon">↗</div>
               <h3>BUY</h3>
               <p>Choose your SOL amount and approve the payment.</p>
             </article>
+
             <article className="dakdak-step">
               <span className="dakdak-step-number">03</span>
               <div className="dakdak-step-icon">✓</div>
               <h3>RECEIVE</h3>
-              <p>Your DAKDAK tokens are sent to your wallet after verification.</p>
+              <p>Your DAKDAK tokens are sent after payment verification.</p>
             </article>
           </div>
         </section>
@@ -590,9 +683,11 @@ export default function Presale({ connection, address }) {
             <img src={TOKEN_LOGO} alt="" />
             <strong>DAKDAK</strong>
           </div>
+
           <span>POWERED BY SOLANA</span>
           <span>PHASE 1 · 2026</span>
         </footer>
+
       </section>
     </main>
   );

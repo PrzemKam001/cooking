@@ -20,7 +20,7 @@ import PageHelmet from './SEO/PageHelmet';
 
 // === LAZY 
 
-const LazyCoins = lazy(() => import('./Coins.jsx'));
+const LazyPresale = lazy(() => import('./Presale.jsx'));
 const LazyPump = lazy(() => import('./Pump.jsx'));
 const LazyChart = lazy(() => import('./Chart.jsx'));
 const LazyQA = lazy(() => import('./QA.jsx'));
@@ -125,7 +125,7 @@ function Home() {
 <Suspense fallback={<div className="card-skeleton">Loading HOT PRESALE...</div>}>
   <div className="card-wrapper hot-presale-priority" id="hot-presale">
     <div className="card-title">🔥 HOT PRESALE – BUY NOW</div>
-    <LazyCoins connection={connection} address={address} />
+    <LazyPresale connection={connection} address={address} />
   </div>
 </Suspense>
  
