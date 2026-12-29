@@ -15,7 +15,7 @@ import MobileNavBar from './MobileNavBar.jsx';
 import SchemaMarkup from './SEO/SchemaMarkup';
 import Investor from './Investor.jsx';
 import PageHelmet from './SEO/PageHelmet';
-import DakdakOrbit from './DakdakOrbit.jsx';
+import DakdakOrbit from './DakDakOrbit.jsx';
 
 // === LAZY
 const LazyPresale = lazy(() => import('./Presale.jsx'));
