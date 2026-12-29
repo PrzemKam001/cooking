@@ -112,7 +112,7 @@ function Home() {
                 <div className="card-wrapper site-intro-wrapper">
                   <div className="card-title">COOKING CRYPTO</div>
                   <div className="hero-copy">
-                    <div className="hero-eyebrow">The Solana kitchen · On-chain discovery</div>
+                    
                     <h1 className="hero-heading">
                       Find the next <span>100×</span> recipe.
                     </h1>

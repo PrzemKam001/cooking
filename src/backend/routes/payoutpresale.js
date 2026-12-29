@@ -53,6 +53,36 @@ const RESERVATION_MINUTES = 10;
 
 const TOKEN_PROGRAM = TOKEN_2022_PROGRAM_ID;
 
+const TOTAL_SUPPLY_RAW = 1_000_000_000n * 1_000_000_000n;
+
+async function getTokenWalletBalanceRaw() {
+  const ata = await getAssociatedTokenAddress(
+    MINT,
+    TOKEN_WALLET,
+    false,
+    TOKEN_PROGRAM
+  );
+
+  const account = await getAccount(
+    connection,
+    ata,
+    "confirmed",
+    TOKEN_PROGRAM
+  );
+
+  return BigInt(account.amount.toString());
+}
+
+async function getSoldTokenRaw() {
+  const balance = await getTokenWalletBalanceRaw();
+
+  if (balance > TOTAL_SUPPLY_RAW) {
+    throw new Error("Saldo Token Wallet przekracza początkową podaż.");
+  }
+
+  return TOTAL_SUPPLY_RAW - balance;
+}
+
 // 100 mln tokenów / 85 SOL.
 // Wynik to jednostki bazowe tokena z 9 miejscami po przecinku.
 function calculateTokenRaw(lamports) {
@@ -121,7 +151,6 @@ router.get("/progress", async (req, res) => {
     const result = await pool.query(`
       SELECT
         sold_lamports::text,
-        sold_token_base_units::text,
         reserved_lamports::text,
         reserved_token_base_units::text
       FROM presale_state
@@ -136,28 +165,49 @@ router.get("/progress", async (req, res) => {
 
     const soldLamports = BigInt(state.sold_lamports);
     const reservedLamports = BigInt(state.reserved_lamports);
-
-    const soldTokens = BigInt(state.sold_token_base_units);
     const reservedTokens = BigInt(state.reserved_token_base_units);
 
+    // Sprzedaż liczona bezpośrednio z salda Token Wallet.
+    const soldTokens = await getSoldTokenRaw();
+
+    const usedPhaseTokens = soldTokens + reservedTokens;
+    const remainingTokens =
+      usedPhaseTokens >= PHASE_TOKEN_RAW
+        ? 0n
+        : PHASE_TOKEN_RAW - usedPhaseTokens;
+
+    const remainingSolLamports =
+  PHASE_SOL_LAMPORTS > soldLamports + reservedLamports
+    ? PHASE_SOL_LAMPORTS - soldLamports - reservedLamports
+    : 0n;
+
+// Przeliczenie pozostałych tokenów fazy na odpowiadającą im kwotę SOL.
+const remainingTokenLamports =
+  (remainingTokens * 85n) / 100_000_000n;
+
+const remainingLamports =
+  remainingSolLamports < remainingTokenLamports
+    ? remainingSolLamports
+    : remainingTokenLamports;
+    
     return res.json({
       success: true,
       phase: 1,
       targetSOL: "85",
       targetTokens: "100000000",
+      totalSupply: "1000000000",
+      tokenWalletBalance: (
+        TOTAL_SUPPLY_RAW - soldTokens
+      ).toString(),
       soldLamports: soldLamports.toString(),
       reservedLamports: reservedLamports.toString(),
       soldTokenBaseUnits: soldTokens.toString(),
       reservedTokenBaseUnits: reservedTokens.toString(),
-      remainingLamports: (
-        PHASE_SOL_LAMPORTS - soldLamports - reservedLamports
-      ).toString(),
-      remainingTokenBaseUnits: (
-        PHASE_TOKEN_RAW - soldTokens - reservedTokens
-      ).toString(),
+      remainingLamports: remainingLamports.toString(),
+      remainingTokenBaseUnits: remainingTokens.toString(),
     });
   } catch (err) {
-    console.error("Presale progress error:", err.message);
+    console.error("Presale progress error:", err);
     return sendError(res, 500, "Nie udało się pobrać stanu presale.");
   }
 });
@@ -234,9 +284,11 @@ router.post("/reserve", async (req, res) => {
     const usedLamports =
       BigInt(row.sold_lamports) + BigInt(row.reserved_lamports);
 
-    const usedTokens =
-      BigInt(row.sold_token_base_units) +
-      BigInt(row.reserved_token_base_units);
+   const onChainSoldTokens = await getSoldTokenRaw();
+
+const usedTokens =
+  onChainSoldTokens +
+  BigInt(row.reserved_token_base_units);
 
     if (
       usedLamports + amount > PHASE_SOL_LAMPORTS ||
