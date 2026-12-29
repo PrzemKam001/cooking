@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import './App.css';
 import './App.modern.css';
 
+
 // === REOWN APPKIT
 import { createAppKit, useAppKitAccount, AppKitProvider } from '@reown/appkit/react';
 import { SolanaAdapter, useAppKitConnection } from '@reown/appkit-adapter-solana/react';
@@ -16,6 +17,7 @@ import SchemaMarkup from './SEO/SchemaMarkup';
 import Investor from './Investor.jsx';
 import PageHelmet from './SEO/PageHelmet';
 import DakdakOrbit from './DakDakOrbit.jsx';
+import CommunityCounter from './CommunityCounter.jsx';
 
 // === LAZY
 const LazyPresale = lazy(() => import('./Presale.jsx'));
@@ -101,7 +103,7 @@ function Home() {
               <Investor />
             </div>
           </Suspense>
-
+<CommunityCounter />
           <div className="hero-section">
             <div className="hero-center">
 

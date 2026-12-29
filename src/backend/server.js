@@ -22,6 +22,7 @@ import {
   TOKEN_2022_PROGRAM_ID,
 } from "@solana/spl-token";
 import { initPresaleDb } from "./db.js";
+import communityRouter from './routes/community.js';
 
 
 // ================== KONFIGURACJA ==================
@@ -110,6 +111,7 @@ app.use(cors({
 
 app.use(express.json());
 
+
 // ====================== INVESTORS API (SQLite) ======================
 
 app.get('/api/investors/count', (req, res) => {
@@ -148,7 +150,7 @@ app.use('/api/payoutslot', payoutRouter);
 app.use('/api/payoutring', payoutRingRouter);
 
 app.use('/api/projects', projectsRouter);
-
+app.use('/api/community', communityRouter);
 
 // ================== FUNKCJE POMOCNICZE ==================
 const calculateScore = (balance, shopping = 0) => balance + shopping; 

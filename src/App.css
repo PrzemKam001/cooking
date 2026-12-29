@@ -1124,3 +1124,57 @@ h1, h2, h3, .coin-title {
     width: 100% !important;
   }
 }
+
+.community-counter {
+  width: 100%;
+  text-align: center;
+  padding: 18px 12px;
+  margin: 12px auto 22px;
+  color: #fff;
+}
+
+.community-counter-title {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.community-counter-network {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #14f195;
+}
+
+.community-counter-number {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: 30px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.community-counter-label {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #aaa;
+}
+
+@media (max-width: 480px) {
+  .community-counter-title {
+    font-size: 16px;
+  }
+
+  .community-counter-number {
+    font-size: 25px;
+  }
+
+  .community-counter-label {
+    font-size: 10px;
+  }
+}
