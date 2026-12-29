@@ -82,6 +82,7 @@ export default function Presale({ connection, address }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
+  const [showDetails, setShowDetails] = useState(false);
 
   const [paymentSignature, setPaymentSignature] = useState("");
   const [payoutSignature, setPayoutSignature] = useState("");
@@ -369,326 +370,345 @@ export default function Presale({ connection, address }) {
     progressError ||
     !progress;
 
-  return (
-    <main className="dakdak-presale">
-      <div className="dakdak-bg-glow dakdak-bg-glow-one" />
-      <div className="dakdak-bg-glow dakdak-bg-glow-two" />
+return (
+  <main className="dakdak-presale">
+    <div className="dakdak-bg-glow dakdak-bg-glow-one" />
+    <div className="dakdak-bg-glow dakdak-bg-glow-two" />
 
-      <section className="dakdak-shell">
+    <section className="dakdak-compact">
 
-        <header className="dakdak-topbar">
-          <a className="dakdak-brand" href="#dakdak-presale">
-            <img src={TOKEN_LOGO} alt="DakDak logo" />
-            <span>DAK<span>DAK</span></span>
-          </a>
+      {/* HEADER */}
+      <header className="dakdak-header">
+        <a className="dakdak-brand" href="#dakdak-presale">
+          <img src={TOKEN_LOGO} alt="DakDak logo" />
+          <span>DAK<span>DAK</span></span>
+        </a>
 
-          <div className="dakdak-live">
+        <div className="dakdak-live">
+          <span className="dakdak-live-dot" />
+          PHASE 01
+        </div>
+      </header>
+
+      {/* COMPACT HERO */}
+      <section className="dakdak-hero" id="dakdak-presale">
+        <div className="dakdak-hero-copy">
+          <div className="dakdak-eyebrow">
+            SOLANA TOKEN-2022
+          </div>
+
+          <h1>
+            THE DUCK
+            <br />
+            <span>IS HERE.</span>
+          </h1>
+
+          <p>
+            Get in early. Join the DakDak community.
+          </p>
+
+          <div className="dakdak-hero-tags">
+            <span>BUILT ON SOLANA</span>
+            <span>EARLY ACCESS</span>
+          </div>
+        </div>
+
+        <div className="dakdak-mascot-wrap">
+          <div className="dakdak-mascot-ring" />
+          <div className="dakdak-mascot-halo" />
+
+          <img
+            src={TOKEN_LOGO}
+            alt="DakDak mascot"
+            className="dakdak-mascot"
+          />
+
+          <div className="dakdak-float-label dakdak-float-one">
+            QUACK!
+          </div>
+
+          <div className="dakdak-float-label dakdak-float-two">
+            DAKDAK
+          </div>
+        </div>
+      </section>
+
+      {/* SALE CARD */}
+      <section className="dakdak-sale-card">
+
+        <div className="dakdak-sale-heading">
+          <div>
+            <span className="dakdak-section-kicker">
+              THE FIRST WAVE
+            </span>
+            <h2>DAKDAK PRESALE</h2>
+          </div>
+
+          <span className={`dakdak-status ${phaseFull ? "sold-out" : ""}`}>
             <span className="dakdak-live-dot" />
-            PRESALE PHASE 1
-          </div>
-        </header>
+            {phaseFull ? "SOLD OUT" : "LIVE"}
+          </span>
+        </div>
 
-        <section className="dakdak-hero" id="dakdak-presale">
-          <div className="dakdak-hero-copy">
-            <div className="dakdak-eyebrow">
-              <span>THE NEXT BIG THING</span>
-              <span className="dakdak-eyebrow-line" />
-              SOLANA TOKEN-2022
-            </div>
-
-            <h1>
-              MAKE WAY.
-              <br />
-              <span>DAKDAK</span>
-              <br />
-              IS HERE.
-            </h1>
-
-            <p className="dakdak-hero-description">
-              Get in early. Join the community. Be part of the DakDak journey.
-            </p>
-
-            <div className="dakdak-hero-tags">
-              <span>Built on Solana</span>
-              <span>Phase 1</span>
-              <span>9 Decimals</span>
-            </div>
+        {/* PROGRESS */}
+        <div className="dakdak-progress-info">
+          <div className="dakdak-progress-heading">
+            <span>SALE PROGRESS</span>
+            <strong>
+              {loadingProgress
+                ? "Loading..."
+                : progressError
+                  ? "Unavailable"
+                  : `${progressPercent.toFixed(2)}%`}
+            </strong>
           </div>
 
-          <div className="dakdak-mascot-wrap">
-            <div className="dakdak-mascot-ring" />
-            <div className="dakdak-mascot-halo" />
-
-            <img
-              src={TOKEN_LOGO}
-              alt="DakDak token"
-              className="dakdak-mascot"
+          <div
+            className="dakdak-progress-track"
+            role="progressbar"
+            aria-label="Presale progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={progressPercent}
+          >
+            <div
+              className="dakdak-progress-value"
+              style={{ width: `${progressPercent}%` }}
             />
-
-            <div className="dakdak-float-label dakdak-float-one">
-              QUACK!
-            </div>
-
-            <div className="dakdak-float-label dakdak-float-two">
-              DAKDAK
-            </div>
           </div>
-        </section>
 
-        <section className="dakdak-sale-card">
-          <div className="dakdak-sale-heading">
+          <div className="dakdak-progress-bottom">
+            <span>
+              {loadingProgress
+                ? "Loading live data..."
+                : progressError
+                  ? "Progress unavailable"
+                  : `${formatTokenAmount(soldRaw)} sold`}
+            </span>
+            <span>100M DAKDAK</span>
+          </div>
+
+          <div className="dakdak-reserved-note">
+            Progress includes active reservations.
+          </div>
+        </div>
+
+        {/* BUY AREA */}
+        <div className="dakdak-buy-panel">
+          <div className="dakdak-buy-panel-heading">
             <div>
-              <span className="dakdak-section-kicker">EARLY ACCESS</span>
-              <h2>PHASE 01 <span>— THE FIRST WAVE</span></h2>
+              <span className="dakdak-section-kicker">
+                YOUR EARLY ACCESS
+              </span>
+              <h3>Get your DAKDAK.</h3>
             </div>
 
-            <div className="dakdak-phase-status">
-              <span className="dakdak-live-dot" />
-              {phaseFull ? "SOLD OUT" : "ACTIVE"}
+            <div className="dakdak-mini-logo">
+              <img src={TOKEN_LOGO} alt="" />
             </div>
           </div>
 
-          <div className="dakdak-progress-info">
-            <div className="dakdak-progress-heading">
-              <span>PHASE PROGRESS</span>
+          <label htmlFor="dakdak-amount">
+            YOU PAY
+          </label>
+
+          <div className="dakdak-amount-input">
+            <input
+              id="dakdak-amount"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0.00"
+              value={amount}
+              disabled={busy || phaseFull}
+              onChange={(event) => {
+                setAmount(event.target.value.replace(",", "."));
+                setMessage("");
+              }}
+            />
+            <span>SOL</span>
+          </div>
+
+          <div className="dakdak-minimum">
+            Minimum purchase: 0.001 SOL
+          </div>
+
+          <div className="dakdak-receive">
+            <div>
+              <span>YOU RECEIVE</span>
               <strong>
-                {loadingProgress
-                  ? "Loading..."
-                  : progressError
-                    ? "Unavailable"
-                    : `${progressPercent.toFixed(2)}%`}
+                {validAmount
+                  ? formatTokenAmount(previewTokens)
+                  : "0"}
               </strong>
             </div>
-
-            <div
-              className="dakdak-progress-track"
-              role="progressbar"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow={progressPercent}
-            >
-              <div
-                className="dakdak-progress-value"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-
-            <div className="dakdak-progress-bottom">
-              <span>
-                {loadingProgress
-                  ? "Fetching live data..."
-                  : progressError
-                    ? "Could not load presale data"
-                    : `${formatTokenAmount(soldRaw)} DAKDAK sold`}
-              </span>
-
-              <span>100,000,000 DAKDAK</span>
-            </div>
-
-            <div className="dakdak-reserved-note">
-              Includes active reservations to prevent overselling.
-            </div>
+            <span className="dakdak-token-symbol">DAKDAK</span>
           </div>
 
-          <div className="dakdak-stats">
-            <div className="dakdak-stat">
-              <span>PHASE TARGET</span>
-              <strong>85 SOL</strong>
+          {phaseFull && (
+            <div className="dakdak-inline-warning">
+              Phase 1 is sold out.
             </div>
+          )}
 
-            <div className="dakdak-stat">
-              <span>TOKEN ALLOCATION</span>
-              <strong>100M</strong>
+          {progressError && (
+            <div className="dakdak-inline-warning">
+              Presale data is temporarily unavailable.
             </div>
+          )}
 
-            <div className="dakdak-stat">
-              <span>TOTAL SUPPLY</span>
-              <strong>1 BILLION</strong>
-            </div>
-          </div>
+          <button
+            type="button"
+            className={`dakdak-buy-button ${busy ? "is-busy" : ""}`}
+            onClick={handleBuy}
+            disabled={purchaseDisabled}
+          >
+            <span className="dakdak-button-shine" />
 
-          <div className="dakdak-divider" />
-
-          <div className="dakdak-buy-layout">
-            <div className="dakdak-buy-intro">
-              <span className="dakdak-section-kicker">DON'T MISS OUT</span>
-
-              <h2>
-                GET YOUR
-                <br />
-                <span>DAKDAK.</span>
-              </h2>
-
-              <p>
-                Enter your SOL amount and see exactly how many DAKDAK tokens
-                you will receive.
-              </p>
-
-              <div className="dakdak-rate">
-                <span>PHASE 1 RATE</span>
-                <strong>1 SOL = 1,176,470.588235294 DAKDAK</strong>
-              </div>
-            </div>
-
-            <div className="dakdak-buy-panel">
-              <label htmlFor="dakdak-amount">YOU PAY</label>
-
-              <div className="dakdak-amount-input">
-                <input
-                  id="dakdak-amount"
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0.00"
-                  value={amount}
-                  disabled={busy || phaseFull}
-                  onChange={(event) => {
-                    setAmount(event.target.value.replace(",", "."));
-                    setMessage("");
-                  }}
-                />
-
-                <span>SOL</span>
-              </div>
-
-              <div className="dakdak-minimum">
-                Minimum purchase: 0.001 SOL
-              </div>
-
-              <div className="dakdak-receive">
-                <div>
-                  <span>YOU RECEIVE</span>
-                  <strong>
-                    {validAmount
-                      ? formatTokenAmount(previewTokens)
-                      : "0"}
-                  </strong>
-                </div>
-
-                <span className="dakdak-token-symbol">DAKDAK</span>
-              </div>
-
-              {phaseFull && (
-                <div className="dakdak-inline-warning">
-                  Phase 1 is sold out.
-                </div>
+            <span className="dakdak-button-content">
+              {busy ? (
+                <>
+                  <span className="dakdak-spinner" />
+                  PROCESSING...
+                </>
+              ) : (
+                <>
+                  BUY NOW
+                  <span className="dakdak-button-arrow">↗</span>
+                </>
               )}
-
-              {progressError && (
-                <div className="dakdak-inline-warning">
-                  Presale data is temporarily unavailable.
-                </div>
-              )}
-
-              <button
-                type="button"
-                className={`dakdak-buy-button ${busy ? "is-busy" : ""}`}
-                onClick={handleBuy}
-                disabled={purchaseDisabled}
-              >
-                <span className="dakdak-button-shine" />
-
-                <span className="dakdak-button-content">
-                  {busy ? (
-                    <>
-                      <span className="dakdak-spinner" />
-                      PROCESSING...
-                    </>
-                  ) : (
-                    <>
-                      BUY NOW
-                      <span className="dakdak-button-arrow">↗</span>
-                    </>
-                  )}
-                </span>
-              </button>
-
-              <div className="dakdak-secure-note">
-                <span>◆</span>
-                Secure on-chain payment via Phantom
-              </div>
-
-              {message && (
-                <div
-                  className={`dakdak-message dakdak-message-${messageType}`}
-                  role="status"
-                  aria-live="polite"
-                >
-                  {message}
-                </div>
-              )}
-
-              {paymentSignature && (
-                <a
-                  className="dakdak-transaction-link"
-                  href={`https://solscan.io/tx/${paymentSignature}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View SOL payment on Solscan ↗
-                </a>
-              )}
-
-              {payoutSignature && (
-                <a
-                  className="dakdak-transaction-link"
-                  href={`https://solscan.io/tx/${payoutSignature}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View DAKDAK delivery on Solscan ↗
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="dakdak-how">
-          <div className="dakdak-how-heading">
-            <span className="dakdak-section-kicker">
-              SIMPLE. TRANSPARENT. ON-CHAIN.
             </span>
+          </button>
 
-            <h2>
-              HOW TO <span>JOIN</span>
-            </h2>
+          <div className="dakdak-secure-note">
+            <span>◆</span>
+            Secure on-chain payment via Phantom
           </div>
 
-          <div className="dakdak-steps">
-            <article className="dakdak-step">
-              <span className="dakdak-step-number">01</span>
-              <div className="dakdak-step-icon">◈</div>
-              <h3>CONNECT</h3>
-              <p>Connect your Phantom wallet to the presale.</p>
-            </article>
+          {message && (
+            <div
+              className={`dakdak-message dakdak-message-${messageType}`}
+              role="status"
+              aria-live="polite"
+            >
+              {message}
+            </div>
+          )}
 
-            <article className="dakdak-step">
-              <span className="dakdak-step-number">02</span>
-              <div className="dakdak-step-icon">↗</div>
-              <h3>BUY</h3>
-              <p>Choose your SOL amount and approve the payment.</p>
-            </article>
+          {paymentSignature && (
+            <a
+              className="dakdak-transaction-link"
+              href={`https://solscan.io/tx/${paymentSignature}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View SOL payment on Solscan ↗
+            </a>
+          )}
 
-            <article className="dakdak-step">
-              <span className="dakdak-step-number">03</span>
-              <div className="dakdak-step-icon">✓</div>
-              <h3>RECEIVE</h3>
-              <p>Your DAKDAK tokens are sent after payment verification.</p>
-            </article>
+          {payoutSignature && (
+            <a
+              className="dakdak-transaction-link"
+              href={`https://solscan.io/tx/${payoutSignature}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View DAKDAK delivery on Solscan ↗
+            </a>
+          )}
+        </div>
+
+        {/* EXPANDABLE DETAILS */}
+        <button
+          type="button"
+          className="dakdak-details-toggle"
+          aria-expanded={showDetails}
+          aria-controls="dakdak-details"
+          onClick={() => setShowDetails((current) => !current)}
+        >
+          <span>
+            {showDetails ? "HIDE DETAILS" : "EXPLORE PRESALE DETAILS"}
+          </span>
+          <span className={`dakdak-chevron ${showDetails ? "open" : ""}`}>
+           ⌄
+          </span>
+        </button>
+
+        {showDetails && (
+          <div className="dakdak-details" id="dakdak-details">
+            <div className="dakdak-detail-grid">
+              <div className="dakdak-detail-item">
+                <span>PHASE TARGET</span>
+                <strong>85 SOL</strong>
+              </div>
+
+              <div className="dakdak-detail-item">
+                <span>PHASE ALLOCATION</span>
+                <strong>100,000,000</strong>
+              </div>
+
+              <div className="dakdak-detail-item">
+                <span>TOTAL SUPPLY</span>
+                <strong>1,000,000,000</strong>
+              </div>
+
+              <div className="dakdak-detail-item">
+                <span>NETWORK</span>
+                <strong>Solana</strong>
+              </div>
+            </div>
+
+            <div className="dakdak-detail-rate">
+              <span>PHASE 1 TOKEN RATE</span>
+              <strong>1 SOL = 1,176,470.588235294 DAKDAK</strong>
+            </div>
+
+            <div className="dakdak-how">
+              <h3>HOW TO JOIN</h3>
+
+              <div className="dakdak-steps">
+                <div className="dakdak-step">
+                  <span>01</span>
+                  <div>
+                    <strong>CONNECT</strong>
+                    <p>Connect your Phantom wallet.</p>
+                  </div>
+                </div>
+
+                <div className="dakdak-step">
+                  <span>02</span>
+                  <div>
+                    <strong>BUY</strong>
+                    <p>Enter your SOL amount and approve the payment.</p>
+                  </div>
+                </div>
+
+                <div className="dakdak-step">
+                  <span>03</span>
+                  <div>
+                    <strong>RECEIVE</strong>
+                    <p>DAKDAK is delivered after payment verification.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="dakdak-detail-footnote">
+              Always verify the transaction in your wallet and on Solscan.
+              Never share your wallet recovery phrase or private key.
+            </p>
           </div>
-        </section>
-
-        <footer className="dakdak-footer">
-          <div className="dakdak-footer-brand">
-            <img src={TOKEN_LOGO} alt="" />
-            <strong>DAKDAK</strong>
-          </div>
-
-          <span>POWERED BY SOLANA</span>
-          <span>PHASE 1 · 2026</span>
-        </footer>
-
+        )}
       </section>
-    </main>
-  );
+
+      {/* FOOTER */}
+      <footer className="dakdak-footer">
+        <span>◆ DAKDAK</span>
+        <span>POWERED BY SOLANA</span>
+        <span>PHASE 01 · 2026</span>
+      </footer>
+
+    </section>
+  </main>
+);
 }
