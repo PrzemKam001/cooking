@@ -10,7 +10,6 @@ export default function Investor() {
   const [total, setTotal] = useState(null);
   const [isNew, setIsNew] = useState(false);
 
-  // Pobieranie liczby zarejestrowanych portfeli
   useEffect(() => {
     let active = true;
 
@@ -39,7 +38,6 @@ export default function Investor() {
     };
   }, []);
 
-  // Rejestracja podłączonego portfela
   useEffect(() => {
     if (!isConnected || !address) return;
 
@@ -50,12 +48,8 @@ export default function Investor() {
       try {
         const res = await fetch(`${API_BASE}/api/investors/register`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            walletAddress: address,
-          }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ walletAddress: address }),
         });
 
         if (!res.ok) throw new Error('Registration failed');
@@ -65,7 +59,6 @@ export default function Investor() {
         if (active && data.wasNew) {
           setIsNew(true);
 
-          // Odświeżenie licznika po rejestracji
           const countRes = await fetch(
             `${API_BASE}/api/investors/count`
           );
@@ -98,64 +91,61 @@ export default function Investor() {
 
   return (
     <section className={`community-status ${isNew ? 'community-status-new' : ''}`}>
-      <div className="community-main">
-        <div className="community-icon">
+
+      {/* COMMUNITY COUNTER */}
+      <div className="community-counter">
+        <div className="community-counter-icon">
           <span>◎</span>
         </div>
 
-        <div className="community-info">
-          <div className="community-heading">
-            <span className="community-eyebrow">
-              COOKING CRYPTO COMMUNITY
-            </span>
-            <span className="community-network-tag">
-              SOLANA
-            </span>
-          </div>
+        <div className="community-counter-content">
+          <span className="community-eyebrow">
+            OUR COMMUNITY
+          </span>
 
           <div className="community-count-row">
             <strong className="community-count">
-              {total === null
-                ? '—'
-                : total.toLocaleString('en-US')}
+              {total === null ? '—' : total.toLocaleString('en-US')}
             </strong>
 
-            <span className="community-count-label">
-              REGISTERED WALLETS
-            </span>
-
-            {isNew && (
-              <span className="community-new-label">
-                +1 JOINED
-              </span>
-            )}
+            <div className="community-count-description">
+              <span>REGISTERED</span>
+              <span>WALLETS</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="community-details">
-        <div className="community-detail">
-          <span className="community-detail-label">NETWORK</span>
-          <span className="community-detail-value">
-            <span className="solana-indicator" />
-            Solana
+      {/* ADVERTISING BANNER */}
+      <a
+        href="mailto:ineedpizzaeveryday@gmail.com?subject=Cooking%20Crypto%20Advertising%20Inquiry"
+        className="community-ad-banner"
+        aria-label="Advertise with Cooking Crypto - contact us by email"
+      >
+        <div className="community-ad-icon">
+          <span>↗</span>
+        </div>
+
+        <div className="community-ad-content">
+          <span className="community-ad-eyebrow">
+            FOR SOLANA PROJECTS & CREATORS
+          </span>
+
+          <strong className="community-ad-title">
+            ADVERTISE WITH US
+          </strong>
+
+          <span className="community-ad-description">
+            Get your project in front of the Cooking Crypto community.
           </span>
         </div>
 
-        <div className="community-detail">
-          <span className="community-detail-label">PLATFORM</span>
-          <span className="community-detail-value">
-            Coin discovery
-          </span>
+        <div className="community-ad-cta">
+          <span>GET IN TOUCH</span>
+          <span className="community-ad-arrow">↗</span>
         </div>
+      </a>
 
-        <div className="community-detail">
-          <span className="community-detail-label">ACCESS</span>
-          <span className="community-detail-value">
-            Wallet connect
-          </span>
-        </div>
-      </div>
     </section>
   );
 }

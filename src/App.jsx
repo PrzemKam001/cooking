@@ -70,6 +70,7 @@ function Home() {
   const { address } = useAppKitAccount();
   const { connection } = useAppKitConnection();
   const [balance, setBalance] = useState(0);
+  const [selectedCoin, setSelectedCoin] = useState(null);
 
   useEffect(() => {
     if (!address || !connection) return;
@@ -111,20 +112,84 @@ function Home() {
               <div className="featured-container">
 
                 {/* 1. LEWA KARTA – OPIS STRONY */}
-                <div className="card-wrapper site-intro-wrapper">
-                  <div className="card-title">COOKING CRYPTO</div>
-                  <div className="hero-copy">
-                    
-                    <h1 className="hero-heading">
-                      Find the next <span>100×</span> recipe.
-                    </h1>
-                    <p className="hero-description">
-                      Fresh Solana launches, presale research and community picks —
-                      served daily. Do your own research before investing.
-                    </p>
-                    <DakdakOrbit />
-                  </div>
-                </div>
+                
+{/* 1. LEWA KARTA – DAILY COIN HUNTER */}
+<div className="card-wrapper site-intro-wrapper coin-hunter-card">
+
+  <div className="card-title">
+    <span className="coin-hunter-live-dot"></span>
+    COMMUNITY GAME #001
+  </div>
+
+  <div className="coin-hunter-inner">
+
+    <div className="coin-hunter-topline">
+      <span>DAILY CHALLENGE</span>
+      <span className="coin-hunter-daily">DAILY</span>
+    </div>
+
+    <h1 className="coin-hunter-heading">
+      FIND THE NEXT
+      <span> 100×</span>
+    </h1>
+
+    <p className="coin-hunter-subtitle">
+      Can you spot the next moonshot?
+    </p>
+
+    <div className="coin-hunter-orbit">
+      <DakdakOrbit />
+    </div>
+
+    <div className="coin-hunter-mission">
+      <span className="coin-hunter-mission-label">
+        YOUR MISSION
+      </span>
+      <p>
+        Three candidates. One prediction.
+        Which Solana coin has the biggest potential?
+      </p>
+    </div>
+
+    <div className="coin-hunter-options">
+
+      {["A", "B", "C"].map((coin) => (
+        <button
+          key={coin}
+          type="button"
+          className={`coin-hunter-option ${
+            selectedCoin === coin ? "selected" : ""
+          }`}
+          onClick={() => setSelectedCoin(coin)}
+        >
+          <span className="coin-hunter-question">?</span>
+          <strong>COIN {coin}</strong>
+          <small>
+            {selectedCoin === coin ? "YOUR PICK" : "SELECT"}
+          </small>
+        </button>
+      ))}
+
+    </div>
+
+    <div className="coin-hunter-feedback">
+      {selectedCoin ? (
+        <>
+          <span>✓</span> Your prediction: COIN {selectedCoin}
+        </>
+      ) : (
+        "Choose your candidate"
+      )}
+    </div>
+
+    <div className="coin-hunter-footer">
+      <span>DEMO GAME</span>
+      <span>PLAY • PREDICT • COMPETE</span>
+    </div>
+
+  </div>
+</div>
+
 
                 {/* 2. ŚRODKOWA KARTA – DAKDAK PRESALE */}
                 <Suspense fallback={<div className="card-skeleton">Loading DAKDAK presale...</div>}>
