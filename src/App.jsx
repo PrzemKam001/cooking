@@ -217,17 +217,17 @@ function Home() {
                       <div className="npcme-logo-placeholder">NPC</div>
                     </div>
 
-                    <div className="npcme-token-symbol">$NPCme</div>
-                    <div className="npcme-token-name">NPCME</div>
+                    <div className="npcme-token-symbol">$MADDIC</div>
+                    <div className="npcme-token-name">MADDIC</div>
 
                     <div className="npcme-description">
-                      The next character in the Solana kitchen.
+                      Fg5vbR9kEjWH2NWXpv9iko96xPgSUQeDfadVY1oopump
                     </div>
 
                     <div className="npcme-divider"></div>
 
                     <a
-                      href="https://pump.fun/"
+                      href="https://pump.fun/coin/Fg5vbR9kEjWH2NWXpv9iko96xPgSUQeDfadVY1oopump"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="npcme-buy-button"
