@@ -543,13 +543,18 @@ body {
   }
 }
 
-/* MADDIC TOKEN LOGO */
-
+/* MADDIC LOGO — ORIGINAL PROPORTIONS */
 .npcme-logo-frame {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .npcme-logo-image {
@@ -559,11 +564,11 @@ body {
   max-width: 150px;
   max-height: 150px;
   object-fit: contain;
-  border-radius: 18px;
-  filter: drop-shadow(0 0 18px rgba(183,243,107,.16));
-  transition: transform .25s ease;
+  object-position: center;
+  border-radius: 0;
+  filter: none;
 }
 
 .npcme-card:hover .npcme-logo-image {
-  transform: scale(1.06);
+  transform: none;
 }
