@@ -22,8 +22,6 @@ import DakdakOrbit from './DakDakOrbit.jsx';
 // === LAZY
 const LazyPresale = lazy(() => import('./Presale.jsx'));
 const LazyPresaleDetails = lazy(() => import('./PresaleDetails.jsx'));
-const LazyPump = lazy(() => import('./Pump.jsx'));
-const LazyChart = lazy(() => import('./Chart.jsx'));
 const LazyQA = lazy(() => import('./QA.jsx'));
 const LazyAboutUs = lazy(() => import('./AboutUs.jsx'));
 const LazyContact = lazy(() => import('./Contact.jsx'));
@@ -214,7 +212,15 @@ function Home() {
 
                     {/* LOGO – później podmień NPC na własny obraz */}
                     <div className="npcme-logo-frame">
-                      <div className="npcme-logo-placeholder">NPC</div>
+                      {/* MADDIC LOGO */}
+<div className="npcme-logo-frame">
+  <img
+    src="https://images.pump.fun/coin-image/Fg5vbR9kEjWH2NWXpv9iko96xPgSUQeDfadVY1oopump?variant=110x110&ipfs=bafybeidcnk4peljtuf6rcpprfkn4bunr73z5jffgepe2bnv63jpcvqf2sa&src=https%3A%2F%2Fipfs.io%2Fipfs%2Fbafybeidcnk4peljtuf6rcpprfkn4bunr73z5jffgepe2bnv63jpcvqf2sa&placeholder=none"
+    alt="MADDIC token logo"
+    className="npcme-logo-image"
+    loading="lazy"
+  />
+</div>
                     </div>
 
                     <div className="npcme-token-symbol">$MADDIC</div>
